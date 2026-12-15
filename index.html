@@ -623,8 +623,8 @@ function rTrain() {
         <input inputmode="numeric" placeholder="${L && L.reps != null ? L.reps : e.plank ? '60' : e.lo}" value="${esc(x.reps)}" data-k="${k}" data-j="${j}" data-f="reps" aria-label="Set ${j + 1} ${e.plank ? 'seconds' : 'reps'}">
         <button class="tick" data-tick="${k}" data-j="${j}" aria-label="Set ${j + 1} done">${x.ok ? '✓' : ''}</button></div>`; }).join('')}
       </div>
-      <div class="row" style="margin-top:8px"><button class="btn sm" data-addset="${k}">+ Set</button>${arr.length > 1 ? `<button class="btn sm" data-delset="${k}">− Set</button>` : ''}</div>
-      <details class="how"><summary>How to do it</summary>${window.SaiAnim && SaiAnim.has(k) ? SaiAnim.html(k, { big: 1 }) : ""}<img src="${IMG[k]}" alt="Start (grey) and end (green) position from the guide" loading="lazy" style="max-width:220px"><ol>${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div><b class="w">Watch out:</b> ${esc(e.w)}</div></details>
+      <div class="row" style="margin-top:8px"><button class="btn sm" data-addset="${k}">+ Set</button>${arr.length > 1 ? `<button class="btn sm" data-delset="${k}">− Set</button>` : ''}${formVid(k) ? `<a class="btn sm" style="margin-left:auto" href="${formVid(k)}" target="_blank" rel="noopener">▶ Form video</a>` : ''}</div>
+      <details class="how"><summary>How to do it</summary>${window.SaiAnim && SaiAnim.has(k) ? SaiAnim.html(k, { big: 1 }) : ""}<img src="${IMG[k]}" alt="Start (grey) and end (green) position from the guide" loading="lazy" style="max-width:220px"><ol>${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div><b class="w">Watch out:</b> ${esc(e.w)}</div>${formVid(k) ? `<a class="btn block" style="margin-top:10px" href="${formVid(k)}" target="_blank" rel="noopener">▶ Watch form video on YouTube</a>` : ''}</details>
     </div>`;
   }).join('');
   el.innerHTML = `
@@ -642,6 +642,35 @@ function rTrain() {
   <div class="card"><h3>Finish</h3><p class="mute small" style="margin:6px 0 12px">Saves every set to “Workout Log” and marks today attended in “Daily Log”.</p>
     <div class="photo"><label>📷 Gym photo<input type="file" accept="image/*" data-photo="Gym"></label>${day(t)['Gym photo'] ? `<a href="${safeUrl(day(t)['Gym photo'])}" target="_blank" rel="noopener">saved</a>` : ''}</div>
     <button class="btn ok block" style="margin-top:12px;min-height:54px" data-act="finish">${s.saved ? 'Saved ✓ – save again' : 'Finish & save workout'}</button></div>`;
+}
+// Form videos from the trainer's plan PDF (picked Dec 14, 2026). A video set in the plan sheet (e.v) wins.
+const FORM_VIDS = {
+  bench: ['Oz_NQCflcgk', 680], pecdeck: 'JY2PW3LhHtQ', lateral: 'ze4JaQCcGLg', dbpress: 'zjSNTFwPhus', pushdown: 'WKEl69bIGus', crosscable: '_w-HpW70nSQ', crunch: 'KweUYETA8RU', plank: 'TBZAdtsoGgw',
+  latpull: 'rpkWBC1gCcE', cablerow: 'XaHV_8Nbyug', reardeltm: 'e4dJ1QoxUtI', rglat: 'KJagidLHaO8', curl: 'xdW1P0wsMzQ', ezcurl: '5NsFLGUf0Fo', ropecrunch: 'tgusmyhJKgU', woodchop: 'he4IhLc1d5k',
+  frontsquat: 'fvJbJ2D-hrA', legext: 'xAUvXdHu1sI', legcurl: 'Z5pRnXaCjpM', calf: 'nxK14pAb8bE',
+  incline: '5kyLUGVq_pk', hilofly: '8Um35Es-ROE', smpress: '1MPxZjVuLyY', ohext: 'W6h3t9mkRrY', sacable: 'juNUDw4hVHU',
+  ngpull: 'ywhh5jbw1PI', csrow: '2ByilQ4NaAs', sapull: 'o6LIKji8TCk', rdfly: 'UO_v23hHAdM', hammer: 'JoF6iPSStCw', preacher: 'jilTTmyEoYY',
+  legpress: '90NY9tka1TQ', trapbar: '5BpuTmfQjro'
+};
+const VID_NAMES = { flatbenchpress: 'bench', benchpress: 'bench', pecdeckfly: 'pecdeck', pecdeck: 'pecdeck', lateralraises: 'lateral', lateralraise: 'lateral', dumbbellshoulderpress: 'dbpress', triceppushdown: 'pushdown', crosscablepushdown: 'crosscable', abcrunches: 'crunch', crunches: 'crunch', plank: 'plank',
+  latpulldown: 'latpull', cablerowing: 'cablerow', cablerow: 'cablerow', reardeltmachine: 'reardeltm', reversegriplatpulldown: 'rglat', bicepcurl: 'curl', bicepcurls: 'curl', ezbarcurl: 'ezcurl', ropecrunchesforsides: 'ropecrunch', woodchoppers: 'woodchop',
+  frontdumbbellsquats: 'frontsquat', legextensions: 'legext', legextension: 'legext', legcurls: 'legcurl', legcurl: 'legcurl', calfraises: 'calf',
+  inclinebenchpress: 'incline', hightolowcableflies: 'hilofly', shoulderpressmachine: 'smpress', overheadtricepextension: 'ohext', singlearmcabletricepextension: 'sacable',
+  neutralgriplatpulldown: 'ngpull', chestsupportedrow: 'csrow', straightarmpulldown: 'sapull', reardeltflies: 'rdfly', reardeltfly: 'rdfly', hammercurls: 'hammer', preachercurl: 'preacher',
+  legpress: 'legpress', trapbardeadlifts: 'trapbar', trapbardeadlift: 'trapbar' };
+function formVid(k) {
+  const e = EX[k] || {};
+  if (e.v) { const m = String(e.v).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return m ? 'https://www.youtube.com/watch?v=' + m[1] : (/^[\w-]{11}$/.test(e.v) ? 'https://www.youtube.com/watch?v=' + e.v : null); }
+  const nm = String(e.n || '').toLowerCase().replace(/[^a-z]/g, '');
+  let id = FORM_VIDS[k] || FORM_VIDS[VID_NAMES[nm]];
+  if (!id) { // close-enough names from the sheet
+    if (/pulldown/.test(nm) && /reverse/.test(nm)) id = FORM_VIDS.rglat;
+    else if (/pulldown/.test(nm) && /neutral/.test(nm)) id = FORM_VIDS.ngpull;
+    else if (/reardelt/.test(nm) && /fl[yi]/.test(nm) && !/machine/.test(nm)) id = FORM_VIDS.rdfly;
+  }
+  if (!id) return null;
+  const [vid, t] = Array.isArray(id) ? id : [id, 0];
+  return 'https://www.youtube.com/watch?v=' + vid + (t ? '&t=' + t + 's' : '');
 }
 const videoFrame = () => VIDEO ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(VIDEO)}?start=${Number(VIDEO_START) || 0}&playsinline=1&rel=0&modestbranding=1&enablejsapi=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy" title="Mobility drills"></iframe>` : '';
 function setVal(k, j, f, v) { sess().log[k][j][f] = v; saveSess(); }
