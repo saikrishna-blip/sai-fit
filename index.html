@@ -80,7 +80,7 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
 #auth input.f{background:#00000033;border-color:#ffffff2a;color:#fff}
 #auth .err{color:#ffb4b4;font-size:14px;min-height:20px;margin-top:10px}
 #auth .ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:26px 0 0}
-#auth .ex img{width:100%;border-radius:14px;background:#f6f7f6;opacity:.92;animation:rise .7s var(--ease) both}
+#auth .ex .demo{border-radius:14px;opacity:.95}#auth .ex img{width:100%;border-radius:14px;background:#f6f7f6;opacity:.92;animation:rise .7s var(--ease) both}
 </style>
 <section id="auth" hidden>
   <div class="orb" style="width:220px;height:220px;background:#ff7a1a;top:-60px;right:-70px"></div>
@@ -198,6 +198,12 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
 .how{margin-top:8px;font-size:14px}.how summary{color:var(--acc2);font-weight:600;cursor:pointer;min-height:34px;display:flex;align-items:center}
 .how ol{margin:6px 0;padding-left:20px}.how .w{color:var(--bad)}
 .how img{width:100%;height:auto;max-width:340px;border-radius:14px;background:var(--pic);display:block;margin:8px 0}
+.demo{position:relative;border-radius:14px;overflow:hidden;background:#f6f7f6;line-height:0}.demo svg{width:100%;height:auto;display:block}
+.ex .top2 .demo{width:100px;height:70px}.ex .top2 .demo svg{height:70px}
+.demo.big{margin:10px 0;max-width:420px;box-shadow:inset 0 0 0 1px #0000000d}
+.demo .ph,.demo .rp{position:absolute;top:8px;line-height:1.2;font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px}
+.demo .ph{left:8px;background:#ff7a1a;color:#1a0d02}.demo .rp{right:8px;background:#0b0f0dcc;color:#fff}
+.hero .demo.pic{padding:0;height:auto}
 .rest{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:30;padding:0 12px;transform:translateY(calc(100% + 140px));visibility:hidden;transition:transform .45s var(--ease),visibility .45s}
 .rest.on{transform:none;visibility:visible}
 .rest .in{max-width:536px;margin:0 auto;background:linear-gradient(135deg,#ff8a2e,#ff6a00);color:#1a0d02;border-radius:22px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 40px -8px #000a}
@@ -297,6 +303,7 @@ nav.tabs button.on{color:var(--acc)}nav.tabs button.on svg{transform:translateY(
 </div>
 <div class="sheet" id="sheet"><div class="pan" id="sheetPan"></div></div>
 <canvas id="fx"></canvas>
+<script src="anim.js"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -510,6 +517,7 @@ function hintFor(k, last) {
 const VIEWS = ['today', 'train', 'checkin', 'progress', 'plan'];
 function render() {
   const t = today();
+  setTimeout(() => window.SaiAnim && SaiAnim.mount(), 0);
   $('#hdrDate').textContent = `${fmtD(t)} · Week ${weekOf(t)}`;
   ({ today: rToday, train: rTrain, checkin: rCheckin, progress: rProgress, plan: rPlan })[view]();
   tick();
@@ -549,7 +557,7 @@ function avgWeight(endDate, days = 7) {
 }
 function rToday() {
   const t = today(), now = new Date(), dk = BY_WEEKDAY[now.getDay()], wk = weekOf(t), r = day(t);
-  const sc = dayScore(t, dk), D = DAYS[dk], firstImg = D ? IMG[D.ex[0]] : '';
+  const sc = dayScore(t, dk), D = DAYS[dk], firstKey = D ? D.ex[0] : '';
   const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
   const wkDays = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
   const strip = wkDays.map(d => { const s = ymd(d), done = day(s).Attended === 'Yes'; return `<div class="${s === t ? 't' : ''} ${done ? 'd' : ''}">${WD[d.getDay()][0]}<b>${done ? '✓' : d.getDate()}</b></div>`; }).join('');
@@ -564,7 +572,7 @@ function rToday() {
   ${now.getHours() >= 19 && !ciDone ? `<button class="banner" data-go="checkin"><div class="grow"><b>Day-end check-in</b>Weight, meals 1–4, water, steps, sleep</div><span style="font-size:24px">→</span></button>` : ''}
   ${now.getDay() === 0 ? `<button class="banner g" data-go="progress"><div class="grow"><b>Coach call at 12:00 PM</b>Your weekly report is ready to copy</div><span style="font-size:24px">→</span></button>` : ''}
   <div class="hero">
-    ${firstImg ? `<img class="pic" src="${firstImg}" alt="">` : ''}
+    ${firstKey && window.SaiAnim ? SaiAnim.html(firstKey).replace('class="demo"', 'class="demo pic"') : ''}
     <div class="sub">${name ? `Hi ${esc(name)} · ` : ''}Week ${wk} · ${WD[now.getDay()]}</div>
     <h1>${D ? esc(D.t.split(' · ')[1]) + '<br>day' : 'Rest<br>day'}</h1>
     <div class="sub" style="max-width:56%">${D ? esc(D.m) + ' + 30 min cardio' : 'Walk for your steps. Coach call Sunday 12:00 PM.'}</div>
@@ -606,7 +614,7 @@ function rTrain() {
     const e = EX[k], p = rx(k, s.dk, wk), last = lastFor(k, t), h = hintFor(k, last), arr = s.log[k], allOk = arr.every(x => x.ok);
     const lastTxt = last ? `Last ${fmtD(last.date)}: ` + last.sets.map(x => e.plank ? `${x.reps ?? '–'}s` : `${x.kg ?? '–'}×${x.reps ?? '–'}`).join(', ') : 'No history yet';
     return `<div class="ex ${allOk ? 'done' : ''}" id="ex-${k}">
-      <div class="top2"><img src="${IMG[k]}" alt="${esc(e.n)}" loading="lazy"><div><h3><span class="mute">${i + 1}.</span> ${esc(e.n)} ${allOk ? '<span class="badge">done</span>' : ''}</h3><div class="mute small">${esc(e.m)} · ${esc(e.eq)}</div><span class="tgt">${esc(p.txt)}</span></div></div>
+      <div class="top2">${window.SaiAnim && SaiAnim.has(k) ? SaiAnim.html(k, { offset: i * 700 }) : `<img src="${IMG[k]}" alt="${esc(e.n)}" loading="lazy">`}<div><h3><span class="mute">${i + 1}.</span> ${esc(e.n)} ${allOk ? '<span class="badge">done</span>' : ''}</h3><div class="mute small">${esc(e.m)} · ${esc(e.eq)}</div><span class="tgt">${esc(p.txt)}</span></div></div>
       <div class="mute small" style="margin-top:8px">${esc(lastTxt)}</div>
       <div class="hint ${h.up ? 'up' : ''}">${esc(h.t)}</div>
       <div class="sets"><div class="colh"><span>Set</span><span>${e.plank ? '—' : 'kg'}</span><span>${e.plank ? 'Seconds' : 'Reps'}</span><span></span></div>
@@ -616,7 +624,7 @@ function rTrain() {
         <button class="tick" data-tick="${k}" data-j="${j}" aria-label="Set ${j + 1} done">${x.ok ? '✓' : ''}</button></div>`; }).join('')}
       </div>
       <div class="row" style="margin-top:8px"><button class="btn sm" data-addset="${k}">+ Set</button>${arr.length > 1 ? `<button class="btn sm" data-delset="${k}">− Set</button>` : ''}</div>
-      <details class="how"><summary>How to do it</summary><img src="${IMG[k]}" alt="" loading="lazy"><ol>${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div><b class="w">Watch out:</b> ${esc(e.w)}</div></details>
+      <details class="how"><summary>How to do it</summary>${window.SaiAnim && SaiAnim.has(k) ? SaiAnim.html(k, { big: 1 }) : ""}<img src="${IMG[k]}" alt="Start (grey) and end (green) position from the guide" loading="lazy" style="max-width:220px"><ol>${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div><b class="w">Watch out:</b> ${esc(e.w)}</div></details>
     </div>`;
   }).join('');
   el.innerHTML = `
@@ -628,7 +636,7 @@ function rTrain() {
     <div class="chips" style="margin-top:10px"><span class="mute small" style="align-self:center">Rest</span>${[60, 90, 120, 180].map(v => `<button class="chip ${v === restDefault ? 'on' : ''}" data-rest="${v}">${v < 120 ? v + 's' : v / 60 + ' min'}</button>`).join('')}</div>
   </div>
   ${stage(0, 'Warm-up', '5 min treadmill walk / jog', s.warm, `<div class="clock" data-timer="warm" data-sec="300">5:00</div><div class="row"><button class="btn pri grow" data-tbtn="warm" data-timerbtn="warm" data-sec="300">Start</button><button class="btn grow" data-act="warmDone">${s.warm ? 'Done ✓' : 'Mark done'}</button></div>`)}
-  ${stage(1, 'Mobility', "Coach's video · 5–8 min · plays right here", s.mob, `<div class="vid">${videoFrame()}</div><div class="row small" style="margin-top:8px"><span class="mute grow">Tap ▶ in the player – it plays right here. Starts at ${Math.floor(VIDEO_START / 60)}:${pad(VIDEO_START % 60)}.</span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(VIDEO)}&t=${Number(VIDEO_START) || 0}s" target="_blank" rel="noopener" style="color:var(--acc2);font-weight:700">Open in YouTube</a></div><button class="btn block" style="margin-top:10px" data-act="mobDone">${s.mob ? 'Done ✓' : 'Mark done'}</button>`)}
+  ${stage(1, 'Mobility', "Coach's video · 5–8 min · plays right here", s.mob, `<div class="vid">${videoFrame()}</div><p class="small mute" style="margin:8px 0 6px">If the player says <b>Video unavailable</b>, its owner doesn't let it play inside other apps – use the button below.</p><a class="btn block" href="https://www.youtube.com/watch?v=${encodeURIComponent(VIDEO)}&t=${Number(VIDEO_START) || 0}s" target="_blank" rel="noopener">▶ Open coach's mobility video</a><button class="btn block" style="margin-top:10px" data-act="mobDone">${s.mob ? 'Done ✓' : 'Mark done'}</button>`)}
   ${stage(2, 'Exercises', `${D.ex.length} in order · rest 1–3 min between sets`, exDone === D.ex.length, exHtml)}
   ${stage(3, 'Cardio (LISS)', '30 min steady pace – you can still talk', s.cardioDone, `<div class="chips">${['Cross trainer', 'Treadmill', 'Cycle'].map(m => `<button class="chip ${s.machine === m ? 'on' : ''}" data-machine="${m}">${m}</button>`).join('')}</div><div class="clock" data-timer="cardio" data-sec="1800">30:00</div><div class="row"><button class="btn pri grow" data-tbtn="cardio" data-timerbtn="cardio" data-sec="1800">Start</button><button class="btn grow" data-act="cardioDone">${s.cardioDone ? 'Done ✓' : 'Mark done'}</button></div><label class="l" for="cMin">Minutes done</label><input class="f" id="cMin" inputmode="numeric" value="${esc(s.cardioMin)}" placeholder="30"><p class="mute small">Phone out of your pocket – steps should count only outside the gym.</p>`)}
   <div class="card"><h3>Finish</h3><p class="mute small" style="margin:6px 0 12px">Saves every set to “Workout Log” and marks today attended in “Daily Log”.</p>
@@ -853,12 +861,12 @@ document.addEventListener('pointerdown', audio, { once: true });
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').classList.remove('on'); });
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.closest('#authForm')) return;
-  const d = b.dataset, keep = () => { const y = scrollY; rTrain(); scrollTo(0, y); };
+  const d = b.dataset, keep = () => { const y = scrollY; rTrain(); scrollTo(0, y); window.SaiAnim && SaiAnim.mount(); };
   if (d.go) return go(d.go);
   if (d.water) { const t = today(); const v = Math.max(0, Math.round(((num(day(t)['Water (L)']) || 0) + Number(d.water)) * 100) / 100); patchDay(t, { 'Water (L)': v }); haptic(10); return rToday(); }
   if (d.day) { const s = sess(); if (sessTouched(s) && !s.saved && s.dk !== d.day && !b.dataset.sure) { b.dataset.sure = 1; return toast('Sets logged – tap again to switch day'); } SESS = newSess(d.day); SESS.start = s.start; saveSess(); return rTrain(); }
   if (d.rest) { restDefault = Number(d.rest); LS.set('rest', restDefault); return rTrain(); }
-  if (d.stage) { const i = Number(d.stage); openStage = openStage === i ? -1 : i; LS.set('openStage', openStage); return rTrain(); }
+  if (d.stage) { const i = Number(d.stage); openStage = openStage === i ? -1 : i; LS.set('openStage', openStage); rTrain(); window.SaiAnim && SaiAnim.mount(); return; }
   if (d.timerbtn) { const t = T[d.timerbtn]; if (t && t.run) tPause(d.timerbtn); else tStart(d.timerbtn, Number(d.sec)); return tick(); }
   if (d.machine) { sess().machine = d.machine; saveSess(); return rTrain(); }
   if (d.tick) {
@@ -939,6 +947,7 @@ document.addEventListener('change', async e => {
     catch (err) { toast('Could not read that photo'); }
   }
 });
+document.addEventListener('toggle', () => window.SaiAnim && SaiAnim.mount(), true);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (view === 'progress') rProgress(); }, 200); });
 
 /* ================= first-time setup / edit profile ================= */
@@ -1033,7 +1042,7 @@ const t0 = Date.now();
 const hideSplash = () => setTimeout(() => $('#splash').classList.add('out'), Math.max(0, 900 - (Date.now() - t0)));
 if (AUTH && Object.keys(DAYS).length) { showApp(); hideSplash(); refresh(); }
 else if (AUTH) { refresh().finally(hideSplash); }
-else { showAuth(); hideSplash(); const pics = ['bench', 'latpull', 'legpress'].map(k => IMG[k]).filter(Boolean); if (pics.length === 3) $('#authForm').insertAdjacentHTML('afterend', `<div class="ex">${pics.map((p, i) => `<img src="${p}" alt="" style="animation-delay:${0.2 + i * 0.1}s">`).join('')}</div>`); }
+else { showAuth(); hideSplash(); if (window.SaiAnim) { $('#authForm').insertAdjacentHTML('afterend', `<div class="ex">${['bench', 'latpull', 'frontsquat'].map((k, i) => SaiAnim.html(k, { offset: i * 1200 })).join('')}</div>`); SaiAnim.mount($('#auth')); } }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
