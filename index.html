@@ -29,7 +29,7 @@ h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.015em}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:15px;background:var(--card2);border:1px solid var(--line);font-weight:700}
 .btn.pri{background:linear-gradient(135deg,#ff8a2e,#ff6a00);border-color:transparent;color:#1a0d02;box-shadow:var(--glow)}
 .btn.ok{background:linear-gradient(135deg,#4cc58e,#2f9e6b);border-color:transparent;color:#04140b}
-.btn.block{width:100%}.btn.sm{min-height:38px;padding:0 12px;border-radius:11px;font-size:14px}
+.btn.block{width:100%}a.btn{text-decoration:none;color:inherit}.btn.sm{min-height:38px;padding:0 12px;border-radius:11px;font-size:14px}
 input.f,select.f,textarea.f{width:100%;min-height:48px;padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:var(--card2);font-size:16px;transition:border-color .2s,box-shadow .2s}
 input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--acc);box-shadow:0 0 0 4px #ff7a1a22;outline:0}
 textarea.f{min-height:80px;resize:vertical}
@@ -100,6 +100,23 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
     </form>
   </div>
 </section>
+
+<!-- ============ FIRST-TIME SETUP ============ -->
+<style>
+#onb{position:fixed;inset:0;z-index:65;background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+#onb .in{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+#onb .prog{height:6px;border-radius:9px;background:var(--card2);overflow:hidden;margin:6px 0 26px}#onb .prog i{display:block;height:100%;background:linear-gradient(90deg,#ffb27a,#ff6a00);transition:width .5s var(--ease)}
+#onb .q{animation:rise .5s var(--ease) both}
+#onb h2{font-size:32px;font-weight:900;margin-bottom:8px}
+#onb .opts{display:grid;gap:10px;margin-top:14px}
+#onb .opt{display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:17px}
+#onb .opt small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+#onb .opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+#onb .opt .ic{font-size:26px;width:36px;text-align:center}
+#onb .nav{margin-top:auto;padding-top:24px;display:flex;gap:10px}
+</style>
+<section id="onb" hidden><div class="in"><div class="row"><span class="mute small grow" id="onbStep"></span><button class="mute small" id="onbSkip" hidden>Cancel</button></div><div class="prog"><i id="onbBar"></i></div><div id="onbQ"></div>
+  <div class="nav"><button class="btn" id="onbBack">Back</button><button class="btn pri grow" id="onbNext" style="min-height:54px;font-size:17px">Next</button></div></div></section>
 
 <!-- ============ APP ============ -->
 <style>
@@ -266,6 +283,7 @@ nav.tabs button.on{color:var(--acc)}nav.tabs button.on svg{transform:translateY(
 .sheet.on{opacity:1;visibility:visible}
 .sheet .pan{width:100%;max-width:560px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .4s var(--ease)}
 .sheet.on .pan{transform:none}
+.sheet .pan{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
 .keybox{font:800 20px/1.3 ui-monospace,monospace;letter-spacing:.04em;background:var(--card2);border:1px dashed var(--acc);border-radius:14px;padding:14px;text-align:center;margin:12px 0;word-break:break-all}
 </style>
 <nav class="tabs"><div class="in">
@@ -350,7 +368,7 @@ const phoneWt = () => num(S.settings['Phone weight (kg)']) ?? 0;
 const kcalTarget = () => num(S.settings['Daily calorie target']) || 1800;
 const day = d => S.days[d] || { Date: d };
 const latestWeight = () => { const ks = Object.keys(S.days).sort(); for (let i = ks.length - 1; i >= 0; i--) { const w = num(S.days[ks[i]]['Actual weight (kg)']); if (w) return w; } return null; };
-const waterTarget = () => { const w = latestWeight() || 80; return Math.round(w / 20 * 2) / 2; };
+const waterTarget = () => { const w = latestWeight() || num(S.settings['Start weight (kg)']) || 80; return Math.round(w / 20 * 2) / 2; };
 function stepsTarget(wk) { return wk <= 1 ? [8000,10000] : wk <= 3 ? [8000,12000] : wk === 4 ? [10000,12000] : [12000,14000]; }
 function rx(k, dk, wk) {
   const e = EX[k];
@@ -364,6 +382,7 @@ function saveCache() { LS.set(dataKey(), { settings: S.settings, days: S.days, s
 function ingest(r) {
   if (r.plan) { applyPlan(r.plan); LS.set('plan', r.plan); }
   S.me = r.me; S.settings = r.settings || {};
+  if (S.settings.Diet) { diet = S.settings.Diet === 'Veg' ? 'veg' : 'nonveg'; LS.set('diet', diet); }
   S.days = {}; (r.days || []).forEach(d => S.days[d.Date] = d);
   S.sets = r.sets || [];
   saveCache();
@@ -539,7 +558,7 @@ function rToday() {
   const ciDone = num(r['Actual weight (kg)']) && [1,2,3].every(i => r[`Meal ${i} note`]);
   const C = 2 * Math.PI * 51;
   const s = SESS && SESS.date === t && sessTouched(SESS) && !SESS.saved;
-  const name = (S.me && S.me.name || '').split(' ')[0];
+  const name = (S.settings.Name || S.me && S.me.name || '').split(' ')[0];
   const lw = num(r['Actual weight (kg)']) || latestWeight();
   $('#v-today').innerHTML = `
   ${now.getHours() >= 19 && !ciDone ? `<button class="banner" data-go="checkin"><div class="grow"><b>Day-end check-in</b>Weight, meals 1–4, water, steps, sleep</div><span style="font-size:24px">→</span></button>` : ''}
@@ -609,13 +628,14 @@ function rTrain() {
     <div class="chips" style="margin-top:10px"><span class="mute small" style="align-self:center">Rest</span>${[60, 90, 120, 180].map(v => `<button class="chip ${v === restDefault ? 'on' : ''}" data-rest="${v}">${v < 120 ? v + 's' : v / 60 + ' min'}</button>`).join('')}</div>
   </div>
   ${stage(0, 'Warm-up', '5 min treadmill walk / jog', s.warm, `<div class="clock" data-timer="warm" data-sec="300">5:00</div><div class="row"><button class="btn pri grow" data-tbtn="warm" data-timerbtn="warm" data-sec="300">Start</button><button class="btn grow" data-act="warmDone">${s.warm ? 'Done ✓' : 'Mark done'}</button></div>`)}
-  ${stage(1, 'Mobility', "Coach's video · 5–8 min · plays right here", s.mob, `<div class="vid" id="vid"><button class="ph" data-act="play"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="#1a0d02"><path d="M8 5v14l11-7z"/></svg></span>Play mobility drills<br><small style="font-weight:500;opacity:.8">Starts at 11:20, as the coach set</small></button></div><button class="btn block" style="margin-top:10px" data-act="mobDone">${s.mob ? 'Done ✓' : 'Mark done'}</button>`)}
+  ${stage(1, 'Mobility', "Coach's video · 5–8 min · plays right here", s.mob, `<div class="vid">${videoFrame()}</div><div class="row small" style="margin-top:8px"><span class="mute grow">Tap ▶ in the player – it plays right here. Starts at ${Math.floor(VIDEO_START / 60)}:${pad(VIDEO_START % 60)}.</span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(VIDEO)}&t=${Number(VIDEO_START) || 0}s" target="_blank" rel="noopener" style="color:var(--acc2);font-weight:700">Open in YouTube</a></div><button class="btn block" style="margin-top:10px" data-act="mobDone">${s.mob ? 'Done ✓' : 'Mark done'}</button>`)}
   ${stage(2, 'Exercises', `${D.ex.length} in order · rest 1–3 min between sets`, exDone === D.ex.length, exHtml)}
   ${stage(3, 'Cardio (LISS)', '30 min steady pace – you can still talk', s.cardioDone, `<div class="chips">${['Cross trainer', 'Treadmill', 'Cycle'].map(m => `<button class="chip ${s.machine === m ? 'on' : ''}" data-machine="${m}">${m}</button>`).join('')}</div><div class="clock" data-timer="cardio" data-sec="1800">30:00</div><div class="row"><button class="btn pri grow" data-tbtn="cardio" data-timerbtn="cardio" data-sec="1800">Start</button><button class="btn grow" data-act="cardioDone">${s.cardioDone ? 'Done ✓' : 'Mark done'}</button></div><label class="l" for="cMin">Minutes done</label><input class="f" id="cMin" inputmode="numeric" value="${esc(s.cardioMin)}" placeholder="30"><p class="mute small">Phone out of your pocket – steps should count only outside the gym.</p>`)}
   <div class="card"><h3>Finish</h3><p class="mute small" style="margin:6px 0 12px">Saves every set to “Workout Log” and marks today attended in “Daily Log”.</p>
     <div class="photo"><label>📷 Gym photo<input type="file" accept="image/*" data-photo="Gym"></label>${day(t)['Gym photo'] ? `<a href="${safeUrl(day(t)['Gym photo'])}" target="_blank" rel="noopener">saved</a>` : ''}</div>
     <button class="btn ok block" style="margin-top:12px;min-height:54px" data-act="finish">${s.saved ? 'Saved ✓ – save again' : 'Finish & save workout'}</button></div>`;
 }
+const videoFrame = () => VIDEO ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(VIDEO)}?start=${Number(VIDEO_START) || 0}&playsinline=1&rel=0&modestbranding=1&enablejsapi=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy" title="Mobility drills"></iframe>` : '';
 function setVal(k, j, f, v) { sess().log[k][j][f] = v; saveSess(); }
 function finishWorkout(s) {
   const D = DAYS[s.dk], wk = weekOf(s.date), sets = [];
@@ -771,13 +791,9 @@ function rPlan() {
   const sched = [[1,'d1'],[2,'d2'],[3,'d3'],[4,'d4'],[5,'d5'],[6,'d6'],[0,'rest']];
   $('#v-plan').innerHTML = `
   <div class="card" style="margin-top:6px"><div class="me"><div class="av">${esc((me.name || me.email || '?')[0].toUpperCase())}</div><div class="grow"><b>${esc(me.name || me.email)}</b> ${me.role ? `<span class="badge">${esc(me.role)}</span>` : ''}<div class="mute small">${esc(me.email)}</div></div><button class="btn sm" data-act="signout">Sign out</button></div></div>
-  ${owner ? `<div class="card"><div class="row"><h3 class="grow">People with access</h3><button class="btn sm" data-act="loadPeople">Refresh</button></div>
-    <p class="mute small" style="margin:6px 0 4px">Each person signs in with their email and their own key, and only sees their own data. Turn someone off to block them.</p>
-    <div id="people">${people ? people.map(p => `<div class="person"><div><b>${esc(p.name || p.email)}</b> ${p.role === 'Owner' ? '<span class="badge">Owner</span>' : ''}<div class="mute small">${esc(p.email)} · ${p.lastSeen ? 'last seen ' + esc(p.lastSeen) : 'not signed in yet'}</div>${p.role === 'Owner' ? '' : `<button class="btn sm" style="margin-top:6px" data-reset="${esc(p.email)}">Reset key</button>`}</div>${p.role === 'Owner' ? '' : `<button class="sw ${p.active ? 'on' : ''}" data-active="${esc(p.email)}" data-on="${p.active ? 1 : 0}" role="switch" aria-checked="${p.active}" aria-label="Access for ${esc(p.email)}"></button>`}</div>`).join('') : '<p class="mute small">Loading…</p>'}</div>
-    <label class="l" for="nEmail">Give someone access</label>
-    <input class="f" id="nEmail" type="email" placeholder="friend@example.com" inputmode="email">
-    <input class="f" id="nName" style="margin-top:8px" placeholder="Name (optional)">
-    <button class="btn pri block" style="margin-top:10px" data-act="addPerson">Create access key</button></div>` : ''}
+  <div class="card"><div class="row"><h3 class="grow">My profile</h3><button class="btn sm" data-act="editProfile">Edit</button></div>
+    <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Start', S.settings['Start weight (kg)'] ? S.settings['Start weight (kg)'] + ' kg' : '–'], ['Goal', S.settings['Goal weight (kg)'] ? S.settings['Goal weight (kg)'] + ' kg' : (S.settings.Goal || '–')], ['Height', S.settings['Height (cm)'] ? S.settings['Height (cm)'] + ' cm' : '–'], ['Plan start', S.settings['Plan start date'] ? fmtD(S.settings['Plan start date']).slice(4) : '–'], ['Diet', S.settings.Diet || (diet === 'veg' ? 'Veg' : 'Non-veg')], ['Calories', kcalTarget() + ' kcal']].map(([k, v]) => `<div><span class="mute small">${k}</span><b style="font-size:16px">${esc(v)}</b></div>`).join('')}</div></div>
+  ${owner ? `<div class="card"><div class="row"><div class="grow"><h3>People & access</h3><div class="mute small">Add people, each with their own tracker sheet</div></div><button class="btn pri sm" data-act="openPeople">Manage</button></div></div>` : ''}
   <div class="card"><h2 style="font-size:24px;font-weight:900">Your week</h2><p class="mute small">6-day Push / Pull / Legs. Days can move – finish all 6 each week. Suggested 6:30 PM, 75–90 min.</p>
     <div class="sched">${sched.map(([d, k]) => `<div class="${d === dw ? 't' : ''}"><b>${WD[d]}</b><span>${k === 'rest' ? 'Rest · walk for your steps · coach call 12:00 PM' : DAYS[k] ? `${esc(DAYS[k].t)} · <span class="mute">${esc(DAYS[k].m)}</span> + 30 min cardio` : ''}</span></div>`).join('')}</div></div>
   <div class="card"><h3>Sets by week (you are in week ${wk})</h3><div class="scroll"><table><thead><tr><th>Week</th><th>Sets</th><th>Reps</th><th>Plank</th><th>Steps / day</th></tr></thead><tbody>
@@ -792,13 +808,31 @@ function rPlan() {
     <li>Daily: 1 multivitamin + 1 fish oil, with breakfast.</li><li>Snack about 1–2 h before the gym. Stay under the calorie target.</li><li>Sleep 7–9 hours for recovery.</li></ul></div>
   <div class="card"><h3>Weigh-in rules</h3><div class="two small"><div><b style="color:var(--ok)">Do</b><ul class="tips"><li>First thing in the morning</li><li>After the loo, before food</li><li>Minimal clothing</li><li>Scale in the same place</li></ul></div><div><b style="color:var(--bad)">Don't</b><ul class="tips"><li>After a meal</li><li>Random times</li><li>With shoes on</li><li>At the gym</li></ul></div></div></div>
   <p class="mute small" style="text-align:center">From the coach's plan and gym guide. Not medical advice.</p>`;
-  if (owner && !people) loadPeople();
 }
-async function loadPeople() { try { people = await gs('listUsers'); if (view === 'plan') rPlan(); } catch (e) { toast(e.message); } }
-function showKey(email, key, title) {
-  const msg = `Sai Fit access\nApp: ${APP_URL}\nEmail: ${email}\nKey: ${key}\nOpen the app in Chrome, sign in, then ⋮ → Add to Home screen.`;
-  $('#sheetPan').innerHTML = `<h2 style="font-size:24px;font-weight:900">${esc(title)}</h2><p class="mute small">Send this to ${esc(email)}. The key is shown only now – the sheet keeps just a fingerprint of it.</p><div class="keybox">${esc(key)}</div><pre class="rep" id="inviteTxt">${esc(msg)}</pre><button class="btn pri block" data-act="copyInvite">Copy invite</button><button class="btn block" style="margin-top:8px" data-act="closeSheet">Done</button>`;
-  $('#sheet').classList.add('on');
+async function loadPeople() { try { people = await gs('listUsers'); if ($('#sheet').classList.contains('on') && $('#peopleList')) renderPeople(); } catch (e) { toast(e.message); } }
+function openSheet(html) { $('#sheetPan').innerHTML = html; $('#sheet').classList.add('on'); $('#sheetPan').scrollTop = 0; }
+function renderPeople() {
+  openSheet(`<div class="row"><h2 class="grow" style="font-size:26px;font-weight:900">People & access</h2><button class="btn sm" data-act="closeSheet">Close</button></div>
+  <p class="mute small">Each person signs in with their email and own key. Their entries go to their own tracker sheet, not yours. Switch someone off to block them.</p>
+  <button class="btn pri block" data-act="addPersonForm">+ Add a person</button>
+  <div id="peopleList" style="margin-top:8px">${people ? people.map(p => `<div class="person"><div><b>${esc(p.name || p.email)}</b> ${p.role === 'Owner' ? '<span class="badge">Owner</span>' : p.onboarded ? '' : '<span class="badge" style="background:#ffcf4a22;color:var(--warn)">setup pending</span>'}<div class="mute small">${esc(p.email)} · ${p.lastSeen ? 'last seen ' + esc(p.lastSeen) : 'not signed in yet'}</div>
+    <div class="row" style="margin-top:6px;gap:6px">${p.sheetUrl ? `<a class="btn sm" href="${safeUrl(p.sheetUrl)}" target="_blank" rel="noopener">Tracker sheet</a>` : ''}${p.role === 'Owner' ? '' : `<button class="btn sm" data-reset="${esc(p.email)}">Reset key</button>`}</div></div>
+    ${p.role === 'Owner' ? '' : `<button class="sw ${p.active ? 'on' : ''}" data-active="${esc(p.email)}" data-on="${p.active ? 1 : 0}" role="switch" aria-checked="${p.active}" aria-label="Access for ${esc(p.email)}"></button>`}</div>`).join('') : '<p class="mute small">Loading…</p>'}</div>`);
+  if (!people) loadPeople();
+}
+function renderAddPerson() {
+  openSheet(`<div class="row"><h2 class="grow" style="font-size:26px;font-weight:900">Add a person</h2><button class="btn sm" data-act="openPeople">Back</button></div>
+  <p class="mute small">A new tracker sheet is made for them in your Drive folder “Sai Fit Users”. On first sign-in the app asks them for their own details.</p>
+  <label class="l" for="nName">Name</label><input class="f" id="nName" placeholder="Ravi Kumar" autocomplete="off">
+  <label class="l" for="nEmail">Email they will sign in with</label><input class="f" id="nEmail" type="email" placeholder="ravi@example.com" inputmode="email" autocomplete="off">
+  <label class="l" for="nStart">Plan start date (week 1)</label><input class="f" id="nStart" type="date" value="${today()}">
+  <label class="l">Diet</label><div class="seg" id="nDiet"><button class="on" data-ndiet="Non-veg">Non-veg</button><button data-ndiet="Veg">Veg</button></div>
+  <label class="l" for="nCal">Daily calorie target</label><input class="f" id="nCal" inputmode="numeric" value="1800">
+  <button class="btn pri block" style="margin-top:16px;min-height:54px" data-act="addPerson">Create tracker & access key</button>`);
+}
+function showKey(email, key, title, sheetUrl) {
+  const msg = `Sai Fit access\nApp: ${APP_URL}\nEmail: ${email}\nKey: ${key}\nOpen the app in Chrome, sign in, answer the setup questions, then ⋮ → Add to Home screen.`;
+  openSheet(`<h2 style="font-size:24px;font-weight:900">${esc(title)}</h2><p class="mute small">Send this to ${esc(email)}. The key is shown only now – your sheet keeps just a fingerprint of it.</p><div class="keybox">${esc(key)}</div><pre class="rep" id="inviteTxt">${esc(msg)}</pre><button class="btn pri block" data-act="copyInvite">Copy invite</button>${sheetUrl ? `<a class="btn block" style="margin-top:8px" href="${safeUrl(sheetUrl)}" target="_blank" rel="noopener">Open their tracker sheet</a>` : ''}<button class="btn block" style="margin-top:8px" data-act="openPeople">Done</button>`);
 }
 function copyText(txt) {
   const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Select the text and copy'); } ta.remove(); };
@@ -856,6 +890,7 @@ document.addEventListener('click', async e => {
     try { await gs('setActive', d.active, on); toast(on ? 'Access on' : 'Access off'); people = null; loadPeople(); } catch (er) { toast(er.message); b.classList.toggle('on', !on); }
     return;
   }
+  if (d.ndiet) { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (d.reset) { b.disabled = true; try { const r = await gs('resetKey', d.reset); showKey(r.email, r.key, 'New key'); } catch (er) { toast(er.message); } b.disabled = false; return; }
   const a = d.act;
   if (a === 'start') { sess().start = hm(); saveSess(); patchDay(today(), { 'Gym in': sess().start }); toast('Session started'); return rTrain(); }
@@ -871,13 +906,16 @@ document.addEventListener('click', async e => {
   if (a === 'copyInvite') return copyText($('#inviteTxt').textContent);
   if (a === 'closeSheet') return $('#sheet').classList.remove('on');
   if (a === 'signout') return signOut(false);
-  if (a === 'loadPeople') { people = null; return rPlan(); }
+  if (a === 'openPeople') return renderPeople();
+  if (a === 'addPersonForm') return renderAddPerson();
+  if (a === 'editProfile') return openOnb(true);
   if (a === 'addPerson') {
-    const em = $('#nEmail').value.trim(), nm = $('#nName').value.trim();
-    if (!em) return toast('Enter an email');
-    b.disabled = true; b.textContent = 'Creating…';
-    try { const r = await gs('addUser', em, nm); people = null; loadPeople(); showKey(r.email, r.key, 'Access created'); } catch (er) { toast(er.message); }
-    b.disabled = false; b.textContent = 'Create access key';
+    const info = { email: $('#nEmail').value.trim(), name: $('#nName').value.trim(), start: $('#nStart').value, diet: $('#nDiet .on').dataset.ndiet, calories: num($('#nCal').value) || 1800 };
+    if (!info.name) return toast('Enter their name');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(info.email)) return toast('Enter a valid email');
+    b.disabled = true; b.textContent = 'Creating their sheet…';
+    try { const r = await gs('addUser', info); people = null; loadPeople(); confetti(); showKey(r.email, r.key, `${r.name} is in`, r.sheetUrl); } catch (er) { toast(er.message); b.disabled = false; b.textContent = 'Create tracker & access key'; }
+    return;
   }
 });
 document.addEventListener('input', e => {
@@ -903,6 +941,55 @@ document.addEventListener('change', async e => {
 });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (view === 'progress') rProgress(); }, 200); });
 
+/* ================= first-time setup / edit profile ================= */
+let OB = null, obStep = 0;
+const GOALS = [['Lose fat', '🔥', 'Drop weight, keep strength'], ['Build muscle', '💪', 'Get stronger and bigger'], ['Get fitter', '⚡', 'More energy and stamina']];
+const OB_STEPS = [
+  { t: 'What should we call you?', s: 'Shown on your home screen and in your coach report.', f: () => `<input class="f" id="obName" value="${esc(OB.Name)}" placeholder="Your name" autocomplete="name" style="font-size:20px;min-height:56px">`, read: () => { OB.Name = $('#obName').value.trim(); return OB.Name ? '' : 'Enter your name'; } },
+  { t: 'When did your plan start?', s: 'Week 1 starts on this date. Sets, reps and step targets go up by week.', f: () => `<input class="f" type="date" id="obStart" value="${esc(OB['Plan start date'])}" max="${today()}" style="font-size:20px;min-height:56px">`, read: () => { OB['Plan start date'] = $('#obStart').value; return OB['Plan start date'] ? '' : 'Pick a date'; } },
+  { t: 'Where are you starting?', s: 'Used for your water target and progress. Only you and the owner can see it.', f: () => `<div class="two"><div><label class="l" for="obW">Weight (kg)</label><input class="f" id="obW" inputmode="decimal" value="${esc(OB['Start weight (kg)'])}" placeholder="80.0"></div><div><label class="l" for="obH">Height (cm)</label><input class="f" id="obH" inputmode="numeric" value="${esc(OB['Height (cm)'])}" placeholder="172"></div></div><label class="l" for="obA">Age</label><input class="f" id="obA" inputmode="numeric" value="${esc(OB.Age)}" placeholder="30">`, read: () => { OB['Start weight (kg)'] = $('#obW').value.trim(); OB['Height (cm)'] = $('#obH').value.trim(); OB.Age = $('#obA').value.trim(); return num(OB['Start weight (kg)']) ? '' : 'Enter your current weight'; } },
+  { t: 'What is your goal?', s: 'Pick one. Add a target weight if you have one.', f: () => `<div class="opts">${GOALS.map(([g, ic, sub]) => `<button class="opt ${OB.Goal === g ? 'on' : ''}" data-obgoal="${g}"><span class="ic">${ic}</span><span>${g}<small>${sub}</small></span></button>`).join('')}</div><label class="l" for="obGW">Target weight (kg, optional)</label><input class="f" id="obGW" inputmode="decimal" value="${esc(OB['Goal weight (kg)'])}" placeholder="75">`, read: () => { OB['Goal weight (kg)'] = $('#obGW').value.trim(); return OB.Goal ? '' : 'Pick a goal'; } },
+  { t: 'How do you eat?', s: 'Picks the meal plan shown in your day-end check-in.', f: () => `<div class="opts">${[['Non-veg', '🍗', 'Eggs and chicken in the plan'], ['Veg', '🥗', 'Paneer, soya and whey in the plan']].map(([g, ic, sub]) => `<button class="opt ${OB.Diet === g ? 'on' : ''}" data-obdiet="${g}"><span class="ic">${ic}</span><span>${g}<small>${sub}</small></span></button>`).join('')}</div><label class="l" for="obK">Daily calorie target (from your coach)</label><input class="f" id="obK" inputmode="numeric" value="${esc(OB['Daily calorie target'])}" placeholder="1800">`, read: () => { OB['Daily calorie target'] = $('#obK').value.trim() || '1800'; return OB.Diet ? '' : 'Pick one'; } },
+  { t: 'Weigh-ins & gym time', s: 'If you hold your phone on the scale for a photo, we take its weight off.', f: () => `<label class="row" style="gap:10px;font-weight:600"><input type="checkbox" id="obPh" ${num(OB['Phone weight (kg)']) ? 'checked' : ''} style="width:24px;height:24px;accent-color:var(--acc)"> I hold my phone on the scale</label><label class="l" for="obPW">Phone weight (kg)</label><input class="f" id="obPW" inputmode="decimal" value="${esc(num(OB['Phone weight (kg)']) || 0.2)}"><label class="l" for="obT">Usual workout time</label><input class="f" type="time" id="obT" value="${esc(OB['Workout time'] || '18:30')}"><label class="l" for="obC">Coach name (optional)</label><input class="f" id="obC" value="${esc(OB.Coach)}" placeholder="Coach">`, read: () => { OB['Phone weight (kg)'] = $('#obPh').checked ? ($('#obPW').value.trim() || '0.2') : '0'; OB['Workout time'] = $('#obT').value; OB.Coach = $('#obC').value.trim(); return ''; } },
+  { t: 'All set', s: 'Check your details, then start.', f: () => `<div class="card" style="margin:0">${[['Name', OB.Name], ['Plan start', OB['Plan start date'] && fmtD(OB['Plan start date'])], ['Weight', OB['Start weight (kg)'] && OB['Start weight (kg)'] + ' kg'], ['Height', OB['Height (cm)'] && OB['Height (cm)'] + ' cm'], ['Goal', [OB.Goal, OB['Goal weight (kg)'] && OB['Goal weight (kg)'] + ' kg'].filter(Boolean).join(' · ')], ['Diet', OB.Diet + ' · ' + OB['Daily calorie target'] + ' kcal'], ['Gym time', OB['Workout time']]].map(([k, v]) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="mute grow">${k}</span><b>${esc(v || '–')}</b></div>`).join('')}</div>`, read: () => '' }
+];
+function openOnb(edit) {
+  const st = S.settings || {};
+  OB = { Name: st.Name || (S.me && S.me.name) || '', 'Plan start date': st['Plan start date'] || today(), 'Start weight (kg)': st['Start weight (kg)'] || '', 'Height (cm)': st['Height (cm)'] || '', Age: st.Age || '', Goal: st.Goal || '', 'Goal weight (kg)': st['Goal weight (kg)'] || '', Diet: st.Diet || (diet === 'veg' ? 'Veg' : 'Non-veg'), 'Daily calorie target': st['Daily calorie target'] || '1800', 'Phone weight (kg)': st['Phone weight (kg)'] ?? '0', 'Workout time': st['Workout time'] || '18:30', Coach: st.Coach || '' };
+  obStep = 0; $('#onbSkip').hidden = !edit; $('#onb').hidden = false; drawOnb();
+}
+function drawOnb() {
+  const q = OB_STEPS[obStep];
+  $('#onbStep').textContent = obStep < OB_STEPS.length - 1 ? `Step ${obStep + 1} of ${OB_STEPS.length - 1}` : 'Ready';
+  $('#onbBar').style.width = ((obStep + 1) / OB_STEPS.length * 100) + '%';
+  $('#onbQ').innerHTML = `<div class="q"><h2>${q.t}</h2><p class="mute" style="margin:0 0 16px">${q.s}</p>${q.f()}</div>`;
+  $('#onbBack').style.visibility = obStep ? 'visible' : 'hidden';
+  $('#onbNext').textContent = obStep === OB_STEPS.length - 1 ? 'Save & start' : 'Next';
+  const first = $('#onbQ input:not([type=checkbox])'); if (first && !reduce) setTimeout(() => first.focus({ preventScroll: true }), 350);
+}
+$('#onbBack').onclick = () => { OB_STEPS[obStep].read(); obStep = Math.max(0, obStep - 1); drawOnb(); };
+$('#onbSkip').onclick = () => { $('#onb').hidden = true; };
+$('#onbQ').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.obgoal) OB.Goal = b.dataset.obgoal;
+  if (b.dataset.obdiet) OB.Diet = b.dataset.obdiet;
+  b.parentNode.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === b)); haptic(10);
+});
+$('#onbQ').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('#onbNext').click(); } });
+$('#onbNext').onclick = async () => {
+  const err = OB_STEPS[obStep].read(); if (err) { toast(err); haptic([40, 30, 40]); return; }
+  if (obStep < OB_STEPS.length - 1) { obStep++; return drawOnb(); }
+  const btn = $('#onbNext'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    S.settings = await gs('saveProfile', OB);
+    if (S.me) { S.me.onboarded = true; S.me.name = OB.Name; }
+    diet = OB.Diet === 'Veg' ? 'veg' : 'nonveg'; LS.set('diet', diet);
+    if (!latestWeight() && num(OB['Start weight (kg)'])) patchDay(today(), { 'Actual weight (kg)': num(OB['Start weight (kg)']) });
+    saveCache(); $('#onb').hidden = true; confetti(); toast(`Welcome, ${OB.Name.split(' ')[0]}!`); go(view);
+  } catch (e) { toast(e.message); }
+  btn.disabled = false; btn.textContent = 'Save & start';
+};
+
 /* ================= sign in / boot ================= */
 function showApp() {
   $('#auth').hidden = true; $('#app').hidden = false;
@@ -913,6 +1000,7 @@ function showApp() {
   const h = (location.hash || '').slice(1);
   if (Object.keys(DAYS).length) go(VIEWS.includes(h) ? h : 'today');
   syncUI();
+  if (S.me && S.me.onboarded === false) openOnb(false);
 }
 function showAuth(msg) {
   $('#app').hidden = true; $('#auth').hidden = false;
@@ -926,7 +1014,7 @@ function signOut(expired) {
 async function refresh() {
   if (!AUTH) return;
   lastErr = ''; flushing = true; syncUI();
-  try { const r = await gs('getInit', PLAN_V); ingest(r); flushing = false; if ($('#app').hidden) showApp(); else render(); flush(); }
+  try { const r = await gs('getInit', PLAN_V); ingest(r); flushing = false; if ($('#app').hidden) showApp(); else { render(); if (S.me && S.me.onboarded === false && $('#onb').hidden) openOnb(false); } flush(); }
   catch (e) { flushing = false; lastErr = e.message; syncUI(); if (e.code === 401) signOut(true); else if (!Object.keys(DAYS).length) showAuth('Could not reach the server. Check your internet and try again.'); else toast('Offline – showing saved data'); }
 }
 $('#authForm').addEventListener('submit', async e => {
