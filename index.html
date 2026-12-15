@@ -509,6 +509,7 @@ nav.tabs button.on svg{transform:translateY(-2px) scale(1.12);filter:drop-shadow
 </style>
 <canvas id="fx"></canvas>
 <script src="anim.js"></script>
+<script src="report.js"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -918,7 +919,8 @@ function rCheckin() {
   const photo = slot => { const u = r[slot === 'Weight' ? 'Weight photo' : slot + ' photo']; return `<div class="photo"><label>📷 Photo<input type="file" accept="image/*" data-photo="${slot}"></label>${u ? `<a href="${safeUrl(u)}" target="_blank" rel="noopener">saved ✓</a>` : '<span class="mute small">optional</span>'}</div>`; };
   $('#v-checkin').innerHTML = `
   <div class="card" style="margin-top:6px"><div class="row"><div class="grow"><h2 style="font-size:28px;font-weight:900">Day-end check-in</h2><div class="mute small">Week ${wk} · saves to your sheet</div></div>
-    <input type="date" class="f" style="width:auto" id="ciDate" value="${ciDate}" max="${today()}" aria-label="Date"></div></div>
+    <input type="date" class="f" style="width:auto" id="ciDate" value="${ciDate}" max="${today()}" aria-label="Date"></div>
+    <button class="btn sm block" style="margin-top:12px" data-export="${ciDate}">📄 Export this day as PDF</button></div>
   <div class="card"><h3>Weight</h3>
     <div class="two"><div><label class="l" for="scale">Scale reading (kg)</label><input class="f" id="scale" inputmode="decimal" value="${esc(ci.scale)}" placeholder="${latestWeight() || '80.0'}" data-ci="scale"></div>
     <div><label class="l" for="wtime">Time</label><input class="f" id="wtime" type="time" value="${esc(ci.wtime)}" data-ci="wtime"></div></div>
@@ -954,7 +956,98 @@ function saveCI() {
   LS.del(dKey());
   confetti(); haptic([30, 50, 30]);
   toast('Day saved');
+  const sd = ciDate;
   go('today');
+  openSheet(`<h2 style="font-size:24px">Day saved ✓</h2><p class="mute" style="margin:6px 0 16px">Export a 2-page PDF of ${esc(fmtD(sd))}: day status, workout, meals and your photos.</p><button class="btn pri block" style="min-height:54px;font-size:17px" data-export="${sd}">📄 Export day report (PDF)</button><button class="btn block" style="margin-top:10px" data-act="closeSheet">Not now</button>`);
+}
+
+/* ---------- DAY REPORT (PDF) ---------- */
+const phKey = (date, slot) => 'ph:' + (AUTH ? AUTH.email : '') + ':' + date + ':' + slot;
+function cachePhoto(date, slot, dataUrl) {
+  // keep a small local copy so the report has the picture even before Drive finishes, prune after 3 days
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    LS.set(phKey(date, slot), c.toDataURL('image/jpeg', 0.72));
+    try { const cut = new Date(); cut.setDate(cut.getDate() - 3); const cs = ymd(cut);
+      Object.keys(localStorage).filter(k => k.startsWith('saifit:ph:')).forEach(k => { const d = k.split(':')[3]; if (d && d < cs) localStorage.removeItem(k); }); } catch (e) {}
+  };
+  img.src = dataUrl;
+}
+function driveImg(u) {
+  const m = String(u || '').match(/(?:\/d\/|[?&]id=)([\w-]{20,})/);
+  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200` : (/^https:\/\//.test(u || '') ? u : '');
+}
+function reportData(date) {
+  const r = day(date), dt = pd(date), wk = weekOf(date);
+  const byName = Object.keys(DAYS).find(k => r.Workout && DAYS[k].t === r.Workout);
+  const dk = byName || BY_WEEKDAY[dt.getDay()], D = DAYS[dk];
+  const sc = dayScore(date, BY_WEEKDAY[dt.getDay()]);
+  const M = MEALS[diet] || [];
+  const parse = v => { v = String(v || ''); const st = MEAL_ST.map(m => m[0]).find(x => v.startsWith(x)) || ''; return { st, note: st ? v.slice(st.length).replace(/^ · /, '') : v }; };
+  const meals = [1, 2, 3, 4].map(i => { const p = parse(r[`Meal ${i} note`]), m = M[i - 1] || {}; return { time: r[`Meal ${i} time`] || '', status: p.st, dish: m.dish || `Meal ${i}`, items: m.items || '', note: p.note, kcal: m.kcal || 0 }; });
+  const logged = meals.filter(m => m.status).length, onPlan = meals.filter(m => m.status === 'On plan').length;
+  const w = num(r['Actual weight (kg)']), water = num(r['Water (L)']) || 0, wt = waterTarget(), steps = num(r.Steps) || 0, st = stepsTarget(wk);
+  const prevW = (() => { const ks = Object.keys(S.days).filter(k => k < date).sort(); for (let i = ks.length - 1; i >= 0; i--) { const v = num(S.days[ks[i]]['Actual weight (kg)']); if (v) return v; } return null; })();
+  const trend = Array.from({ length: 14 }, (_, i) => { const d = new Date(dt); d.setDate(dt.getDate() - 13 + i); return num(day(ymd(d))['Actual weight (kg)']); });
+  const rows = S.sets.filter(x => x.Date === date);
+  const exNames = [...new Set(rows.map(x => x.Exercise))];
+  const exercises = exNames.map(n => {
+    const k = Object.keys(EX).find(k => EX[k].n === n), e = k ? EX[k] : {};
+    const sets = rows.filter(x => x.Exercise === n).sort((a, b) => num(a.Set) - num(b.Set)).map(x => [num(x['Weight (kg)']) || 0, num(x.Reps) || 0, num(x.Reps) != null]);
+    return { n, plank: !!e.plank, target: k ? rx(k, dk, wk).txt : '', sets };
+  });
+  const cardio = num(r['Cardio (min)']) || 0, rest = !D || BY_WEEKDAY[dt.getDay()] === 'rest' && !rows.length;
+  const items = [
+    ['Weigh-in', w ? 'ok' : 'miss', w ? `${w} kg${r['Weigh-in time'] ? ' · ' + r['Weigh-in time'] : ''}` : 'Not logged'],
+    rest ? ['Rest day walk', steps >= 6000 ? 'ok' : 'miss', `${steps.toLocaleString('en-IN')} steps`] : ['Workout', r.Attended === 'Yes' ? 'ok' : rows.length ? 'part' : 'miss', rows.length ? `${rows.filter(x => num(x.Reps) != null).length} sets logged` : 'Not logged'],
+    ...(rest ? [] : [['Cardio 30 min', cardio >= 30 ? 'ok' : cardio ? 'part' : 'miss', cardio ? `${cardio} min${r['Cardio machine'] ? ' · ' + r['Cardio machine'] : ''}` : 'Not done']]),
+    ['Meals 4/4', onPlan === 4 ? 'ok' : logged ? 'part' : 'miss', logged ? `${onPlan} on plan${logged - onPlan ? ', ' + (logged - onPlan) + ' other' : ''}` : 'Not logged'],
+    [`Water ${wt} L`, water >= wt ? 'ok' : water >= wt / 2 ? 'part' : 'miss', water >= wt ? `${water} L` : `${water} L · ${Math.round((wt - water) * 10) / 10} L short`],
+    [`Steps ${st[0] / 1000}k+`, steps >= st[0] ? 'ok' : steps >= st[0] / 2 ? 'part' : 'miss', `${steps.toLocaleString('en-IN')} steps`]
+  ];
+  const mon = new Date(dt); mon.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+  const weekDays = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); const s = ymd(d), att = day(s).Attended === 'Yes';
+    return { d: WD[d.getDay()][0], n: d.getDate(), s: s === date ? 'today' : att ? 'done' : s > date ? 'future' : d.getDay() === 0 ? 'future' : 'miss' }; });
+  const photo = (slot, label, title, sub, pill, time) => ({ label, time, title, sub, pill, src: LS.get(phKey(date, slot), '') || driveImg(r[slot === 'Weight' ? 'Weight photo' : slot + ' photo']) });
+  const photos = [photo('Weight', 'Weigh-in', 'Morning weigh-in', w ? `${w} kg${num(r['Scale reading (kg)']) && num(r['Scale reading (kg)']) !== w ? ' · scale reading ' + r['Scale reading (kg)'] + ' kg' : ''}` : '', '', r['Weigh-in time'] || ''),
+    photo('Gym', 'Gym', 'Gym check-in', D ? `${D.t}${r['Gym in'] && r['Gym out'] ? ' · ' + r['Gym in'] + '–' + r['Gym out'] : ''}` : '', '', r['Gym in'] || ''),
+    ...meals.map((m, i) => photo('Meal ' + (i + 1), 'Meal ' + (i + 1), m.dish, m.status === 'Skipped' ? 'Skipped' : `${m.kcal} kcal${m.note ? ' · ' + m.note : ''}`, m.status, m.time))];
+  const now = new Date();
+  return {
+    name: S.settings.Name || (S.me && S.me.name) || AUTH.email, date: `${fmtD(date)} ${dt.getFullYear()}`, week: wk,
+    dayTitle: rest ? 'Rest day' : D.t, focus: rest ? 'Walk for your steps' : `${D.m} + 30 min cardio`, score: sc.pct,
+    diet: diet === 'veg' ? 'Veg' : 'Non-veg', kcalTarget: kcalTarget(), items,
+    weight: { today: w, prev: prevW, avg7: avgWeight(date), start: num(S.settings['Start weight (kg)']), goal: num(S.settings['Goal weight (kg)']), trend },
+    steps: { v: steps, lo: st[0], hi: st[1] }, water: { v: water, t: wt }, sleep: num(r['Sleep (h)']), energy: num(r['Energy (1-5)']) || 0, hunger: num(r['Hunger (1-5)']) || 0,
+    gym: { in: r['Gym in'] || '', out: r['Gym out'] || '', cardioMin: cardio, machine: r['Cardio machine'] || '', mobility: r['Mobility done'] === 'Yes' },
+    exercises, meals, weekDays, notes: r.Notes || '', photos,
+    generated: `${now.getDate()} ${now.toLocaleString('en', { month: 'short' })} ${now.getFullYear()}, ${now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`
+  };
+}
+function exportDay(date) {
+  if (!window.SaiReport) { toast('Report not loaded yet – try again'); return; }
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups for Sai Fit to export the PDF'); return; }
+  const D = reportData(date);
+  const fonts = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');";
+  const bar = `<style>@media print{#bar{display:none!important}}@media screen{body{background:#2a2c38!important}.page{margin:0 auto 18px;box-shadow:0 20px 50px -20px #000}}
+    #bar{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;padding:12px 14px;background:rgba(11,12,22,.92);backdrop-filter:blur(10px);color:#fff;font:600 14px Inter,system-ui,sans-serif;margin-bottom:14px}
+    #bar button{border:0;border-radius:12px;padding:12px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+    #bar .p{background:linear-gradient(135deg,#ff8a3d,#ff4d6d 55%,#b53cff);color:#fff;margin-left:auto}#bar .c{background:rgba(255,255,255,.12);color:#fff}</style>
+    <div id="bar"><span>Day report · ${esc(D.date)}</span><button class="c" onclick="window.close()">Close</button><button class="p" onclick="window.print()">Save as PDF</button></div>`;
+  const html = SaiReport.html(D, fonts).replace('<body>', '<body>' + bar).replace(/<title>[^<]*<\/title>/, `<title>Sai Fit day report ${date}</title>`);
+  w.document.open(); w.document.write(html); w.document.close();
+  const fit = () => { const z = Math.min(1, (w.innerWidth - 8) / 794); w.document.querySelectorAll('.page').forEach(p => p.style.zoom = z); };
+  const go = () => {
+    fit(); w.addEventListener('resize', fit);
+    w.addEventListener('beforeprint', () => w.document.querySelectorAll('.page').forEach(p => p.style.zoom = 1));
+    w.addEventListener('afterprint', fit);
+    const imgs = [...w.document.querySelectorAll('.im[style*="background-image"]')].map(el => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = el.style.backgroundImage.slice(5, -2); }));
+    Promise.race([Promise.all([w.document.fonts ? w.document.fonts.ready : 0, ...imgs]), new Promise(r => setTimeout(r, 4000))]).then(() => setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 300));
+  };
+  if (w.document.readyState === 'complete') go(); else w.addEventListener('load', go);
 }
 
 /* ---------- PROGRESS ---------- */
@@ -1100,6 +1193,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.closest('#authForm')) return;
   const d = b.dataset, keep = () => { const y = scrollY; rTrain(); scrollTo(0, y); window.SaiAnim && SaiAnim.mount(); };
   if (d.go) return go(d.go);
+  if (d.export) { $('#sheet').classList.remove('on'); haptic(10); return exportDay(d.export); }
   if (d.water) { const t = today(); const v = Math.max(0, Math.round(((num(day(t)['Water (L)']) || 0) + Number(d.water)) * 100) / 100); patchDay(t, { 'Water (L)': v }); haptic(10); return rToday(); }
   if (d.day) { const s = sess(); if (sessTouched(s) && !s.saved && s.dk !== d.day && !b.dataset.sure) { b.dataset.sure = 1; return toast('Sets logged – tap again to switch day'); } SESS = newSess(d.day); SESS.start = s.start; saveSess(); return rTrain(); }
   if (d.rest) { restDefault = Number(d.rest); LS.set('rest', restDefault); return rTrain(); }
@@ -1147,6 +1241,7 @@ document.addEventListener('click', async e => {
   if (a === 'saveOld') { if (finishWorkout(SESS)) { SESS = null; LS.del(sKey()); } return rTrain(); }
   if (a === 'discard') { SESS = null; LS.del(sKey()); return rTrain(); }
   if (a === 'saveCI') return saveCI();
+  if (a === 'closeSheet') { $('#sheet').classList.remove('on'); return; }
   if (a === 'copyRep') return copyText($('#rep').textContent);
   if (a === 'copyInvite') return copyText($('#inviteTxt').textContent);
   if (a === 'closeSheet') return $('#sheet').classList.remove('on');
@@ -1180,7 +1275,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'pWeek') { pWeek = Number(t.value); $('#rep').textContent = report(pWeek); return; }
   if (t.dataset.photo && t.files && t.files[0]) {
     const slot = t.dataset.photo, date = view === 'checkin' ? ciDate : today();
-    try { toast('Preparing photo…'); const data = await resizePhoto(t.files[0]); enqueue('uploadPhoto', [date, slot, data, hm()]); toast('Photo uploading to Drive'); }
+    try { toast('Preparing photo…'); const data = await resizePhoto(t.files[0]); cachePhoto(date, slot, data); enqueue('uploadPhoto', [date, slot, data, hm()]); toast('Photo uploading to Drive'); }
     catch (err) { toast('Could not read that photo'); }
   }
 });
