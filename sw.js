@@ -1,5 +1,5 @@
 // Sai Fit service worker: keeps the app shell available offline. Data calls to Google go straight to the network.
-const CACHE = 'saifit-v6';
+const CACHE = 'saifit-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './anim.js', './report.js'];
 
 self.addEventListener('install', e => {

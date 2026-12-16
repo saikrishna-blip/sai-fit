@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script>try{var m=JSON.parse(localStorage.getItem("saifit:theme"))||"auto";document.documentElement.dataset.theme=m==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>try{var m=JSON.parse(localStorage.getItem("saifit:theme"))||"auto";try{document.documentElement.dataset.accent=JSON.parse(localStorage.getItem("saifit:accent"))||"indigo"}catch(e){};document.documentElement.dataset.theme=m==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
 :root{color-scheme:dark;--bg:#0b0f0d;--card:#141a17;--card2:#1b2320;--line:#26302b;--ink:#eef3ef;--mute:#8fa096;--acc:#ff7a1a;--acc2:#ffb27a;--ok:#3fb27f;--okbg:#14301f;--warn:#ffcf4a;--bad:#ff5d5d;--pic:#f6f7f6;--glow:0 10px 40px -12px #ff7a1a88;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -64,7 +64,7 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
 #splash b{font-size:30px;font-weight:900;color:#fff;letter-spacing:-.02em;animation:rise .7s .3s var(--ease) both}#splash b i{font-style:normal;color:var(--acc)}
 </style>
 <div id="splash" aria-hidden="true">
-  <svg width="110" height="110" viewBox="0 0 110 110"><defs><linearGradient id="LG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".55" stop-color="#ff4d6d"/><stop offset="1" stop-color="#b53cff"/></linearGradient></defs><circle cx="55" cy="55" r="46" fill="none" stroke="url(#LG)" stroke-width="9" stroke-linecap="round" transform="rotate(-90 55 55)"/><rect x="25" y="51" width="60" height="8" rx="4" fill="#fff"/><rect x="31" y="40" width="9" height="30" rx="4" fill="#fff"/><rect x="70" y="40" width="9" height="30" rx="4" fill="#fff"/></svg>
+  <svg width="110" height="110" viewBox="0 0 110 110"><defs><linearGradient id="LG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs><circle cx="55" cy="55" r="46" fill="none" stroke="url(#LG)" stroke-width="9" stroke-linecap="round" transform="rotate(-90 55 55)"/><rect x="25" y="51" width="60" height="8" rx="4" fill="#fff"/><rect x="31" y="40" width="9" height="30" rx="4" fill="#fff"/><rect x="70" y="40" width="9" height="30" rx="4" fill="#fff"/></svg>
   <b>Sai<i>Fit</i></b>
 </div>
 
@@ -84,10 +84,10 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
 #auth .ex .demo{border-radius:14px;opacity:.95}#auth .ex img{width:100%;border-radius:14px;background:#f6f7f6;opacity:.92;animation:rise .7s var(--ease) both}
 </style>
 <section id="auth" hidden>
-  <div class="orb" style="width:220px;height:220px;background:#ff4d6d;top:-60px;right:-70px"></div>
+  <div class="orb" style="width:220px;height:220px;background:var(--g2);top:-60px;right:-70px"></div>
   <div class="orb" style="width:260px;height:260px;background:#7c5cff;bottom:40px;left:-120px;animation-delay:-4s"></div>
   <div class="in">
-    <svg width="64" height="64" viewBox="0 0 110 110" aria-hidden="true"><defs><linearGradient id="LG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".55" stop-color="#ff4d6d"/><stop offset="1" stop-color="#b53cff"/></linearGradient></defs><circle cx="55" cy="55" r="46" fill="none" stroke="url(#LG2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="230 300" transform="rotate(-90 55 55)"/><rect x="25" y="51" width="60" height="8" rx="4" fill="#fff"/><rect x="31" y="40" width="9" height="30" rx="4" fill="#fff"/><rect x="70" y="40" width="9" height="30" rx="4" fill="#fff"/></svg>
+    <svg width="64" height="64" viewBox="0 0 110 110" aria-hidden="true"><defs><linearGradient id="LG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs><circle cx="55" cy="55" r="46" fill="none" stroke="url(#LG2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="230 300" transform="rotate(-90 55 55)"/><rect x="25" y="51" width="60" height="8" rx="4" fill="#fff"/><rect x="31" y="40" width="9" height="30" rx="4" fill="#fff"/><rect x="70" y="40" width="9" height="30" rx="4" fill="#fff"/></svg>
     <h1>Sai<i>Fit</i></h1>
     <p>Your coach's 6-day plan, every set and meal logged to your own Google Sheet.</p>
     <form class="box" id="authForm" autocomplete="on">
@@ -309,15 +309,15 @@ nav.tabs button.on{color:var(--acc)}nav.tabs button.on svg{transform:translateY(
 /* ================= SAI FIT · DESIGN LAYER v2 =================
    Tokens for light + dark, display/text fonts, aurora backdrop, glass surfaces, motion. */
 :root{--fd:'Sora',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
-  --g1:#ff8a3d;--g2:#ff4d6d;--g3:#b53cff;--grad:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));--gradOk:linear-gradient(135deg,#3cf0b4,#12b886);--gradH:linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1))}
+  --g1:#8b93ff;--g2:#6366f1;--g3:#8b5cf6;--g1r:139,147,255;--g2r:99,102,241;--g3r:139,92,246;--grad:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));--gradOk:linear-gradient(135deg,#3cf0b4,#12b886);--gradH:linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1))}
 html[data-theme=dark]{color-scheme:dark;--bg:#06070b;--bg2:#0c0e15;--card:rgba(19,22,31,.78);--card2:rgba(255,255,255,.045);--cardS:#141722;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
-  --ink:#f3f4fa;--mute:#8d93a8;--acc:#ff6a3d;--acc2:#ff9b6b;--ok:#34e3a6;--okbg:rgba(52,227,166,.12);--warn:#ffd166;--bad:#ff5a76;--pic:#f6f7f6;
-  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.9);--glow:0 12px 34px -10px rgba(255,77,109,.55);--spot:rgba(255,120,90,.10);
-  --a1:rgba(255,77,109,.30);--a2:rgba(124,92,255,.32);--a3:rgba(52,227,166,.16)}
+  --ink:#f3f4fa;--mute:#8d93a8;--ok:#34e3a6;--okbg:rgba(52,227,166,.12);--warn:#ffd166;--bad:#ff5a76;--pic:#f6f7f6;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.9);--glow:0 12px 34px -10px rgba(var(--g2r),.55);--spot:rgba(var(--g1r),.10);
+  --a1:rgba(var(--g2r),.30);--a2:rgba(var(--g3r),.32);--a3:rgba(52,227,166,.16)}
 html[data-theme=light]{color-scheme:light;--bg:#f3f4f8;--bg2:#e9ebf2;--card:rgba(255,255,255,.86);--card2:rgba(18,22,40,.045);--cardS:#fff;--line:rgba(18,22,40,.08);--line2:rgba(18,22,40,.16);
-  --ink:#0e1120;--mute:#5d6481;--acc:#f0552a;--acc2:#d4401a;--ok:#0ea372;--okbg:rgba(14,163,114,.11);--warn:#c98a00;--bad:#e2364f;--pic:#f6f7f6;
-  --shadow:0 1px 2px rgba(18,22,40,.05),0 16px 36px -22px rgba(18,22,40,.28);--glow:0 12px 30px -10px rgba(255,77,109,.45);--spot:rgba(255,120,90,.09);
-  --a1:rgba(255,120,90,.28);--a2:rgba(124,92,255,.22);--a3:rgba(52,200,160,.18)}
+  --ink:#0e1120;--mute:#5d6481;--ok:#0ea372;--okbg:rgba(14,163,114,.11);--warn:#c98a00;--bad:#e2364f;--pic:#f6f7f6;
+  --shadow:0 1px 2px rgba(18,22,40,.05),0 16px 36px -22px rgba(18,22,40,.28);--glow:0 12px 30px -10px rgba(var(--g2r),.45);--spot:rgba(var(--g1r),.09);
+  --a1:rgba(var(--g1r),.28);--a2:rgba(var(--g3r),.22);--a3:rgba(52,200,160,.18)}
 
 html,body{font-family:var(--fb);background:var(--bg);font-feature-settings:"cv11","ss01";letter-spacing:-.006em;transition:background-color .5s var(--ease),color .3s}
 h1,h2,h3,h4,.logo,.clock,.big,.tile .v,.ring b,.sum b,.stats b,#auth h1,#onb h2,.hero h1,.keybox{font-family:var(--fd);letter-spacing:-.03em}
@@ -386,17 +386,17 @@ input.f:focus,select.f:focus,textarea.f:focus,.set input:focus{border-color:colo
 
 /* hero */
 .hero{border-radius:30px;color:#fff;min-height:260px;border:1px solid rgba(255,255,255,.08);
-  background:radial-gradient(120% 90% at 100% 0%,rgba(255,77,109,.6),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(124,92,255,.6),transparent 60%),linear-gradient(160deg,#1c1534,#0b0c16);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(var(--g2r),.6),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(var(--g3r),.6),transparent 60%),linear-gradient(160deg,#1c1534,#0b0c16);
   box-shadow:0 30px 60px -30px rgba(124,60,255,.55),0 1px 0 rgba(255,255,255,.08) inset;transform-style:preserve-3d;transition:transform .5s var(--ease)}
 .hero::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.10) 80%,transparent 90%);animation:spin 9s linear infinite;pointer-events:none}
-.hero::after{background:radial-gradient(circle,rgba(255,138,61,.55),transparent 65%);width:300px;height:300px}
+.hero::after{background:radial-gradient(circle,rgba(var(--g1r),.55),transparent 65%);width:300px;height:300px}
 @keyframes spin{to{transform:rotate(1turn)}}
-.hero h1{font-size:44px;font-weight:800;line-height:1;background:linear-gradient(180deg,#fff 30%,#ffd5c2);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+.hero h1{font-size:44px;font-weight:800;line-height:1;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--g1) 45%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
 .hero .sub{color:rgba(255,255,255,.72)}
 .hero .pic{border-radius:22px;box-shadow:0 24px 50px -14px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1);animation:rise .8s .15s var(--ease) both,bob 5s 1s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(-1deg) translateY(-6px)}}
-.hero .btn.pri{background:#fff;color:#1b1530;text-shadow:none;box-shadow:0 14px 34px -12px rgba(255,255,255,.5);animation:none}
-.hero .btn.pri::after{background:linear-gradient(110deg,transparent 30%,rgba(255,77,109,.18) 50%,transparent 70%);background-size:250% 100%}
+.hero .btn.pri{background:#fff;color:#14122a;text-shadow:none;box-shadow:0 14px 34px -12px rgba(255,255,255,.5);animation:none}
+.hero .btn.pri::after{background:linear-gradient(110deg,transparent 30%,rgba(var(--g2r),.18) 50%,transparent 70%);background-size:250% 100%}
 
 /* rings, bars, checks */
 .ring{filter:drop-shadow(0 8px 18px color-mix(in srgb,var(--g2) 35%,transparent))}
@@ -437,7 +437,7 @@ html[data-theme=dark] .demo{background:#0a0b10;box-shadow:inset 0 0 0 1px rgba(2
 html[data-theme=dark] .demo svg{filter:invert(1) hue-rotate(180deg) saturate(1.3) brightness(1.05)}
 html[data-theme=dark] .hero .demo.pic{background:#0a0b10}
 .rest{bottom:calc(96px + env(safe-area-inset-bottom))}
-.rest .in{background:var(--grad);background-size:160% 160%;animation:gshift 6s ease infinite;color:#fff;border-radius:24px;box-shadow:0 20px 50px -12px rgba(255,77,109,.6)}
+.rest .in{background:var(--grad);background-size:160% 160%;animation:gshift 6s ease infinite;color:#fff;border-radius:24px;box-shadow:0 20px 50px -12px rgba(var(--g2r),.6)}
 .rest .rc circle:first-child{stroke:rgba(255,255,255,.25)}#restArc{stroke:#fff}
 .rest button{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
 
@@ -478,10 +478,10 @@ nav.tabs button.on svg{transform:translateY(-2px) scale(1.12);filter:drop-shadow
 .keybox{border-color:var(--g2);background:var(--card2)}
 
 /* splash, auth, onboarding */
-#splash{background:radial-gradient(60% 50% at 70% 25%,rgba(255,77,109,.45),transparent 70%),radial-gradient(60% 50% at 20% 80%,rgba(124,92,255,.45),transparent 70%),#06070b}
+#splash{background:radial-gradient(60% 50% at 70% 25%,rgba(var(--g2r),.45),transparent 70%),radial-gradient(60% 50% at 20% 80%,rgba(var(--g3r),.45),transparent 70%),#06070b}
 #splash b{font-family:var(--fd);font-weight:800}#splash b i{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-#splash svg{filter:drop-shadow(0 10px 30px rgba(255,77,109,.6));animation:pop .9s var(--spring) both}
-#auth{background:radial-gradient(70% 50% at 90% 0%,rgba(255,77,109,.45),transparent 70%),radial-gradient(70% 50% at 0% 70%,rgba(124,92,255,.45),transparent 70%),#06070b}
+#splash svg{filter:drop-shadow(0 10px 30px rgba(var(--g2r),.6));animation:pop .9s var(--spring) both}
+#auth{background:radial-gradient(70% 50% at 90% 0%,rgba(var(--g2r),.45),transparent 70%),radial-gradient(70% 50% at 0% 70%,rgba(var(--g3r),.45),transparent 70%),#06070b}
 #auth h1{font-weight:800;font-size:52px}#auth h1 i{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 #auth p{color:rgba(255,255,255,.7)}
 #auth .box{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);border-radius:28px;backdrop-filter:blur(20px) saturate(150%);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
@@ -506,6 +506,19 @@ nav.tabs button.on svg{transform:translateY(-2px) scale(1.12);filter:drop-shadow
 ::view-transition-new(root){animation:reveal .7s var(--ease)}
 @keyframes reveal{from{clip-path:circle(0 at var(--tx,90%) var(--ty,4%))}to{clip-path:circle(150vmax at var(--tx,90%) var(--ty,4%))}}
 @media (prefers-reduced-motion:reduce){#aurora i{animation:none}.hero::before{display:none}}
+
+/* accent palettes: indigo (default), sunset, ocean, rose */
+html[data-accent=sunset]{--g1:#ff8a3d;--g2:#ff4d6d;--g3:#b53cff;--g1r:255,138,61;--g2r:255,77,109;--g3r:181,60,255}
+html[data-accent=ocean]{--g1:#38bdf8;--g2:#3b82f6;--g3:#6366f1;--g1r:56,189,248;--g2r:59,130,246;--g3r:99,102,241}
+html[data-accent=rose]{--g1:#fb7185;--g2:#e11d48;--g3:#a21caf;--g1r:251,113,133;--g2r:225,29,72;--g3r:162,28,175}
+html[data-theme=dark]{--acc:var(--g2);--acc2:color-mix(in srgb,var(--g1) 75%,#fff)}
+html[data-theme=light]{--acc:var(--g2);--acc2:color-mix(in srgb,var(--g2) 80%,#000)}
+html[data-theme=dark]{--bg:#050507;--cardS:#121318;--card:rgba(18,19,25,.82)}
+.rp .rprow{display:flex;gap:12px;align-items:center;margin:14px 0 8px;cursor:pointer}.rp .rprow input{width:22px;height:22px;accent-color:var(--g2);flex:none}.rp .rprow b{display:block;font-size:15.5px}.rp .rprow small{display:block;color:var(--mute);font-size:12.5px}
+.accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
+.accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.accpick button.on{border-color:var(--g2);box-shadow:0 0 0 3px rgba(var(--g2r),.2)}
 </style>
 <canvas id="fx"></canvas>
 <script src="anim.js"></script>
@@ -545,7 +558,7 @@ function confetti() {
   if (reduce) return;
   const c = $('#fx'), x = c.getContext('2d'), W = c.width = innerWidth * devicePixelRatio, H = c.height = innerHeight * devicePixelRatio;
   c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
-  const cols = ['#ff8a3d', '#ff4d6d', '#b53cff', '#34e3a6', '#ffd166', '#ffffff'];
+  const cs = getComputedStyle(document.documentElement), cols = ['--g1', '--g2', '--g3'].map(v => cs.getPropertyValue(v).trim() || '#6366f1').concat(['#34e3a6', '#ffd166', '#ffffff']);
   const P = Array.from({ length: 140 }, () => ({ x: W / 2, y: H * 0.35, vx: (Math.random() - 0.5) * 26 * devicePixelRatio, vy: (-Math.random() * 22 - 6) * devicePixelRatio, r: (Math.random() * 6 + 4) * devicePixelRatio, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, s: Math.random() * 0.3 - 0.15 }));
   const t0 = performance.now();
   (function f(t) {
@@ -572,7 +585,7 @@ const MEAL_ST = [['On plan','g'],['Partly','y'],['Off plan','r'],['Skipped','']]
 
 /* ================= auth + state ================= */
 let AUTH = LS.get('auth', null);
-let S = { settings:{}, days:{}, sets:[], me:null };
+let S = { settings:{}, days:{}, sets:[], me:null, server: 1 };
 let view = 'today', ciDate = today(), diet = LS.get('diet', 'nonveg'), restDefault = LS.get('rest', 90);
 const dataKey = () => 'data:' + (AUTH ? AUTH.email : '');
 const startDate = () => S.settings['Plan start date'] || today();
@@ -594,7 +607,7 @@ function rx(k, dk, wk) {
 function saveCache() { LS.set(dataKey(), { settings: S.settings, days: S.days, sets: S.sets, me: S.me }); }
 function ingest(r) {
   if (r.plan) { applyPlan(r.plan); LS.set('plan', r.plan); }
-  S.me = r.me; S.settings = r.settings || {};
+  S.me = r.me; S.settings = r.settings || {}; S.server = r.server || 1; LS.set('server', S.server);
   if (S.settings.Diet) { diet = S.settings.Diet === 'Veg' ? 'veg' : 'nonveg'; LS.set('diet', diet); }
   S.days = {}; (r.days || []).forEach(d => S.days[d.Date] = d);
   S.sets = r.sets || [];
@@ -786,7 +799,7 @@ function rToday() {
     <div class="go">${D ? `<button class="btn pri" data-go="train">${s ? 'Continue workout' : r.Attended === 'Yes' ? 'Workout logged ✓' : 'Start workout'}</button>` : `<button class="btn pri" data-go="checkin">Log the day</button>`}</div>
   </div>
   <div class="card ringrow">
-    <div class="ring"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="12"/><circle class="arc" cx="60" cy="60" r="51" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - sc.pct / 100)}"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".55" stop-color="#ff4d6d"/><stop offset="1" stop-color="#b53cff"/></linearGradient></defs></svg><b><span><span data-count="${sc.pct}">${sc.pct}</span>%</span><small>today</small></b></div>
+    <div class="ring"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="12"/><circle class="arc" cx="60" cy="60" r="51" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - sc.pct / 100)}"/><defs><linearGradient id="rg"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs></svg><b><span><span data-count="${sc.pct}">${sc.pct}</span>%</span><small>today</small></b></div>
     <div class="checks">${sc.items.map(x => `<div class="${x[1] ? 'y' : ''}"><i>${x[1] ? '✓' : ''}</i>${esc(x[0])}</div>`).join('')}</div>
   </div>
   <div class="card"><div class="row" style="margin-bottom:10px"><h3 class="grow">This week</h3><span class="mute small">${sessions}/6 sessions</span></div><div class="week">${strip}</div></div>
@@ -883,16 +896,18 @@ function formVid(k) {
 const videoFrame = () => VIDEO ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(VIDEO)}?start=${Number(VIDEO_START) || 0}&playsinline=1&rel=0&modestbranding=1&enablejsapi=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy" title="Mobility drills"></iframe>` : '';
 function setVal(k, j, f, v) { sess().log[k][j][f] = v; saveSess(); }
 function finishWorkout(s) {
+  if (s.saved && s.savedAt && Date.now() - s.savedAt < 5000) return true;
   const D = DAYS[s.dk], wk = weekOf(s.date), sets = [];
   D.ex.forEach(k => s.log[k].forEach((x, j) => { if (x.ok || x.kg !== '' || x.reps !== '') sets.push({ exercise: EX[k].n, set: j + 1, kg: x.kg, reps: x.reps, target: rx(k, s.dk, wk).txt }); }));
   if (!sets.length) { toast('Tick at least one set first'); return false; }
   const fields = { 'Gym in': s.start || '', 'Gym out': s.date === today() ? hm() : '', 'Cardio (min)': s.cardioMin || (s.cardioDone ? 30 : ''), 'Mobility done': s.mob ? 'Yes' : 'No', 'Cardio machine': s.cardioDone || s.cardioMin ? s.machine : '' };
+  if (s.start && s.date === today()) { const [h1, m1] = s.start.split(':').map(Number), [h2, m2] = hm().split(':').map(Number), mins = h2 * 60 + m2 - (h1 * 60 + m1); if (mins > 0 && mins < 400) fields['Workout duration (min)'] = mins; }
   const wname = D.t;
   S.days[s.date] = Object.assign({ Date: s.date }, S.days[s.date], fields, { Attended: 'Yes', Workout: wname });
   S.sets = S.sets.filter(x => !(x.Date === s.date && x.Workout === wname)).concat(sets.map(x => ({ Date: s.date, Workout: wname, Exercise: x.exercise, Set: String(x.set), 'Weight (kg)': String(x.kg), Reps: String(x.reps) })));
   saveCache();
   enqueue('saveWorkout', [s.date, wname, sets, fields]);
-  s.saved = true; saveSess();
+  s.saved = true; s.savedAt = Date.now(); saveSess();
   confetti(); haptic([40, 60, 40]);
   toast('Workout saved – great session');
   return true;
@@ -920,7 +935,7 @@ function rCheckin() {
   $('#v-checkin').innerHTML = `
   <div class="card" style="margin-top:6px"><div class="row"><div class="grow"><h2 style="font-size:28px;font-weight:900">Day-end check-in</h2><div class="mute small">Week ${wk} · saves to your sheet</div></div>
     <input type="date" class="f" style="width:auto" id="ciDate" value="${ciDate}" max="${today()}" aria-label="Date"></div>
-    <button class="btn sm block" style="margin-top:12px" data-export="${ciDate}">📄 Export this day as PDF</button></div>
+    <button class="btn sm block" style="margin-top:12px" data-report="${ciDate}">📄 Day report – save, email or print</button></div>
   <div class="card"><h3>Weight</h3>
     <div class="two"><div><label class="l" for="scale">Scale reading (kg)</label><input class="f" id="scale" inputmode="decimal" value="${esc(ci.scale)}" placeholder="${latestWeight() || '80.0'}" data-ci="scale"></div>
     <div><label class="l" for="wtime">Time</label><input class="f" id="wtime" type="time" value="${esc(ci.wtime)}" data-ci="wtime"></div></div>
@@ -948,6 +963,7 @@ function rCheckin() {
   <div class="savebar"><button class="btn pri block" data-act="saveCI" style="min-height:56px;font-size:17px">Save day to sheet</button></div>`;
 }
 function saveCI() {
+  if (saveCI.busy) return; saveCI.busy = true; setTimeout(() => saveCI.busy = false, 3000);
   const f = { 'Scale reading (kg)': num(ci.scale) ?? '', 'Actual weight (kg)': actualOf() ?? '', 'Weigh-in time': ci.wtime, 'Water (L)': num(ci.water) ?? '', Steps: num(ci.steps) ?? '', 'Sleep (h)': num(ci.sleep) ?? '', 'Energy (1-5)': ci.energy || '', 'Hunger (1-5)': ci.hunger || '', Notes: ci.notes, 'Diet option': diet === 'veg' ? 'Veg' : 'Non-veg' };
   let onplan = 0;
   ci.meals.forEach((m, i) => { f[`Meal ${i + 1} time`] = m.time; f[`Meal ${i + 1} note`] = m.st ? m.st + (m.note ? ' · ' + m.note : '') : m.note; onplan += m.st === 'On plan' ? 1 : m.st === 'Partly' ? 0.5 : 0; });
@@ -958,7 +974,7 @@ function saveCI() {
   toast('Day saved');
   const sd = ciDate;
   go('today');
-  openSheet(`<h2 style="font-size:24px">Day saved ✓</h2><p class="mute" style="margin:6px 0 16px">Export a 2-page PDF of ${esc(fmtD(sd))}: day status, workout, meals and your photos.</p><button class="btn pri block" style="min-height:54px;font-size:17px" data-export="${sd}">📄 Export day report (PDF)</button><button class="btn block" style="margin-top:10px" data-act="closeSheet">Not now</button>`);
+  openReportSheet(sd, true);
 }
 
 /* ---------- DAY REPORT (PDF) ---------- */
@@ -1026,18 +1042,31 @@ function reportData(date) {
     generated: `${now.getDate()} ${now.toLocaleString('en', { month: 'short' })} ${now.getFullYear()}, ${now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`
   };
 }
-function exportDay(date) {
+async function exportDay(date) {
   if (!window.SaiReport) { toast('Report not loaded yet – try again'); return; }
   const w = window.open('', '_blank');
   if (!w) { toast('Allow pop-ups for Sai Fit to export the PDF'); return; }
-  const D = reportData(date);
+  w.document.write('<!DOCTYPE html><title>Preparing report…</title><body style="margin:0;display:grid;place-content:center;height:100vh;background:#0b0c14;color:#fff;font:600 16px system-ui">Preparing your day report…</body>');
+  const D = reportData(date), r = day(date);
+  // photos older than the local copy: ask the upgraded server for them (each person can only fetch their own)
+  if (S.server >= 2 && navigator.onLine) {
+    await Promise.all(D.photos.map(async (p, i) => {
+      if (p.src && p.src.startsWith('data:')) return;
+      const slot = i === 0 ? 'Weight' : i === 1 ? 'Gym' : 'Meal ' + (i - 1), url = r[slot === 'Weight' ? 'Weight photo' : slot + ' photo'];
+      if (!url) return;
+      try { const x = await gs('getPhoto', url); if (x && x.data) { p.src = x.data; cachePhoto(date, slot, x.data); } } catch (e) {}
+    }));
+  }
   const fonts = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');";
   const bar = `<style>@media print{#bar{display:none!important}}@media screen{body{background:#2a2c38!important}.page{margin:0 auto 18px;box-shadow:0 20px 50px -20px #000}}
     #bar{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;padding:12px 14px;background:rgba(11,12,22,.92);backdrop-filter:blur(10px);color:#fff;font:600 14px Inter,system-ui,sans-serif;margin-bottom:14px}
     #bar button{border:0;border-radius:12px;padding:12px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
     #bar .p{background:linear-gradient(135deg,#ff8a3d,#ff4d6d 55%,#b53cff);color:#fff;margin-left:auto}#bar .c{background:rgba(255,255,255,.12);color:#fff}</style>
     <div id="bar"><span>Day report · ${esc(D.date)}</span><button class="c" onclick="window.close()">Close</button><button class="p" onclick="window.print()">Save as PDF</button></div>`;
-  const html = SaiReport.html(D, fonts).replace('<body>', '<body>' + bar).replace(/<title>[^<]*<\/title>/, `<title>Sai Fit day report ${date}</title>`);
+  const cs = getComputedStyle(document.documentElement), g = v => cs.getPropertyValue(v).trim();
+  const swap = [['#ff8a3d', g('--g1')], ['#ffb36b', g('--g1')], ['#ff4d6d', g('--g2')], ['#ff6f91', g('--g2')], ['#b53cff', g('--g3')], ['#c77dff', g('--g3')], ['255,77,109', g('--g2r')], ['124,92,255', g('--g3r')], ['255,170,90', g('--g1r')]];
+  let html = SaiReport.html(D, fonts).replace('<body>', '<body>' + bar).replace(/<title>[^<]*<\/title>/, `<title>Sai Fit day report ${date}</title>`);
+  swap.forEach(([a, b]) => { if (b) html = html.split(a).join(b); });
   w.document.open(); w.document.write(html); w.document.close();
   const fit = () => { const z = Math.min(1, (w.innerWidth - 8) / 794); w.document.querySelectorAll('.page').forEach(p => p.style.zoom = z); };
   const go = () => {
@@ -1048,6 +1077,99 @@ function exportDay(date) {
     Promise.race([Promise.all([w.document.fonts ? w.document.fonts.ready : 0, ...imgs]), new Promise(r => setTimeout(r, 4000))]).then(() => setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 300));
   };
   if (w.document.readyState === 'complete') go(); else w.addEventListener('load', go);
+}
+
+/* ---------- day report: save to Drive / email (needs server v2) ---------- */
+function loadScript(src) {
+  return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the PDF tools – check your internet')); document.head.appendChild(s); });
+}
+async function buildReportHtml(date) {
+  const D = reportData(date), r = day(date);
+  if (S.server >= 2 && navigator.onLine) {
+    await Promise.all(D.photos.map(async (p, i) => {
+      if (p.src && p.src.startsWith('data:')) return;
+      const slot = i === 0 ? 'Weight' : i === 1 ? 'Gym' : 'Meal ' + (i - 1), url = r[slot === 'Weight' ? 'Weight photo' : slot + ' photo'];
+      p.src = ''; if (!url) return;
+      try { const x = await gs('getPhoto', url); if (x && x.data) { p.src = x.data; cachePhoto(date, slot, x.data); } } catch (e) {}
+    }));
+  }
+  const cs = getComputedStyle(document.documentElement), g = v => cs.getPropertyValue(v).trim();
+  const swap = [['#ff8a3d', g('--g1')], ['#ffb36b', g('--g1')], ['#ff4d6d', g('--g2')], ['#ff6f91', g('--g2')], ['#b53cff', g('--g3')], ['#c77dff', g('--g3')], ['255,77,109', g('--g2r')], ['124,92,255', g('--g3r')], ['255,170,90', g('--g1r')]];
+  const fonts = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');";
+  let html = SaiReport.html(D, fonts);
+  swap.forEach(([a, b]) => { if (b) html = html.split(a).join(b); });
+  return { D, html };
+}
+async function buildReportPdf(date, step) {
+  step('Making the PDF…');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const { html } = await buildReportHtml(date);
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none';
+  document.body.appendChild(f);
+  try {
+    const d = f.contentDocument;
+    // gradient text does not survive the canvas step: use solid colours in the PDF
+    d.open(); d.write(html.replace('</head>', '<style>.hero h1,.brand b,.big b,.ring .c b{background:none!important;-webkit-text-fill-color:currentColor!important}.hero h1{color:#fff!important}.brand b{color:#fff!important}.big b{color:#fff!important}</style></head>')); d.close();
+    await new Promise(r => f.contentWindow.document.readyState === 'complete' ? r() : f.onload = r);
+    await Promise.race([Promise.all([d.fonts ? d.fonts.ready : 0, ...[...d.querySelectorAll('.im[style*="background-image"]')].map(el => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = el.style.backgroundImage.slice(5, -2); }))]), new Promise(r => setTimeout(r, 5000))]);
+    const { jsPDF } = window.jspdf, pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+    const pages = [...d.querySelectorAll('.page')];
+    for (let i = 0; i < pages.length; i++) {
+      step(`Making the PDF… page ${i + 1} of ${pages.length}`);
+      const c = await html2canvas(pages[i], { scale: 2, backgroundColor: '#f4f5f9', useCORS: true, logging: false, windowWidth: 794 });
+      if (i) pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg', 0.86), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    }
+    return pdf.output('datauristring');
+  } finally { f.remove(); }
+}
+function reportPrefs() {
+  const p = LS.get('reportPrefs', {});
+  return { save: p.save !== false, folder: p.folder || S.settings['Report folder'] || 'Sai Fit Reports', email: p.email || S.settings['Report email'] || '', mail: p.mail !== false };
+}
+function openReportSheet(date, justSaved) {
+  const p = reportPrefs(), v2 = S.server >= 2;
+  openSheet(`<h2 style="font-size:24px">${justSaved ? 'Day saved ✓' : 'Day report'}</h2>
+    <p class="mute" style="margin:6px 0 14px">${esc(fmtD(date))} · 2-page PDF with day status, workout, meals and photos.</p>
+    ${v2 ? `<div class="rp">
+      <label class="rprow"><input type="checkbox" id="rpSave" ${p.save ? 'checked' : ''}><span><b>Save to Google Drive</b><small>Folder (created if it doesn't exist)</small></span></label>
+      <input class="f" id="rpFolder" value="${esc(p.folder)}" maxlength="80" aria-label="Drive folder name">
+      <label class="rprow"><input type="checkbox" id="rpMail" ${p.mail && p.email ? 'checked' : ''}><span><b>Email the PDF</b><small>To your personal email</small></span></label>
+      <input class="f" id="rpEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(p.email)}" aria-label="Email address">
+      <div id="rpMsg" class="mute small" role="status" style="min-height:20px;margin:10px 2px 0"></div>
+      <button class="btn pri block" style="min-height:54px;font-size:17px;margin-top:6px" data-act="sendReport" data-date="${date}">Save & send report</button>
+    </div>` : `<p class="small mute" style="margin-bottom:12px">Saving to Drive and email switch on after the server upgrade (Upgrade.gs) is installed.</p>`}
+    <button class="btn block" style="margin-top:10px" data-export="${date}">📄 Just view / print PDF</button>
+    <button class="btn block" style="margin-top:10px" data-act="closeSheet">Not now</button>`);
+}
+async function sendReport(btn) {
+  if (btn.disabled) return;
+  const date = btn.dataset.date, save = $('#rpSave').checked, mail = $('#rpMail').checked;
+  const folder = $('#rpFolder').value.trim() || 'Sai Fit Reports', email = $('#rpEmail').value.trim();
+  const msg = t => { const m = $('#rpMsg'); if (m) m.textContent = t; };
+  if (!save && !mail) return msg('Tick Save to Drive, Email, or both.');
+  if (mail && !/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(email)) { $('#rpEmail').focus(); return msg('Enter a valid email address.'); }
+  if (!navigator.onLine) return msg('You are offline – connect to the internet and try again.');
+  LS.set('reportPrefs', { save, folder, email, mail });
+  btn.disabled = true; const label = btn.textContent;
+  try {
+    const pdf = await buildReportPdf(date, t => { msg(t); btn.textContent = 'Working…'; });
+    msg(save && mail ? 'Saving to Drive and sending the email…' : save ? 'Saving to Drive…' : 'Sending the email…');
+    const r = await gs('saveReport', date, pdf, { save, folder, email: mail ? email : '' });
+    if (save) S.settings['Report folder'] = folder; if (mail) S.settings['Report email'] = email; saveCache();
+    haptic([20, 40, 20]);
+    openSheet(`<h2 style="font-size:24px">Report done ✓</h2><div class="card" style="margin-top:12px">
+      ${r.url ? `<div class="row"><div class="grow"><b>Saved to Drive</b><div class="mute small">Folder: ${esc(r.folder || folder)}</div></div><a class="btn sm" href="${safeUrl(r.url)}" target="_blank" rel="noopener">Open</a></div>` : ''}
+      ${r.emailed ? `<div class="row" style="margin-top:12px"><div class="grow"><b>Emailed</b><div class="mute small">${esc(r.emailed)}</div></div><span class="badge">Sent</span></div>` : ''}</div>
+      <button class="btn block" style="margin-top:14px" data-act="closeSheet">Done</button>`);
+    toast(r.emailed && r.url ? 'Report saved and emailed' : r.url ? 'Report saved to Drive' : 'Report emailed');
+  } catch (e) {
+    msg('Could not finish: ' + (e.message || e) + '. Tap to try again.');
+    btn.disabled = false; btn.textContent = label;
+  }
 }
 
 /* ---------- PROGRESS ---------- */
@@ -1116,7 +1238,7 @@ function drawLine(svg, pts, line, unit) {
   const area = src.length > 1 ? `${path}L${X(src[src.length - 1][0]).toFixed(1)},${H - P.b}L${X(src[0][0]).toFixed(1)},${H - P.b}Z` : '';
   const dots = pts.map((p, i) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${line ? 3 : 4.5}" fill="${line ? 'var(--mute)' : 'var(--acc)'}" style="animation:pop .4s ${0.4 + i * 0.03}s both;transform-origin:${X(p[0])}px ${Y(p[1])}px"/>`).join('');
   const lp = pts[pts.length - 1], gid = 'g' + Math.random().toString(36).slice(2, 7);
-  svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d6d" stop-opacity=".38"/><stop offset="1" stop-color="#b53cff" stop-opacity="0"/></linearGradient></defs>${grid}${area ? `<path d="${area}" fill="url(#${gid})" style="animation:rise .8s both"/>` : ''}<path class="ln" d="${path}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}
+  svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g2)" stop-opacity=".38"/><stop offset="1" style="stop-color:var(--g3)" stop-opacity="0"/></linearGradient></defs>${grid}${area ? `<path d="${area}" fill="url(#${gid})" style="animation:rise .8s both"/>` : ''}<path class="ln" d="${path}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}
     <text x="${P.l}" y="${H - 6}" font-size="11" fill="var(--mute)">${fmtD(pts[0][0]).slice(4)}</text><text x="${W - P.r}" y="${H - 6}" font-size="11" fill="var(--mute)" text-anchor="end">${fmtD(lp[0]).slice(4)} · ${lp[1]} ${unit}</text>`;
 }
 
@@ -1130,7 +1252,7 @@ function rPlan() {
   <div class="card" style="margin-top:6px"><div class="me"><div class="av">${esc((me.name || me.email || '?')[0].toUpperCase())}</div><div class="grow"><b>${esc(me.name || me.email)}</b> ${me.role ? `<span class="badge">${esc(me.role)}</span>` : ''}<div class="mute small">${esc(me.email)}</div></div><button class="btn sm" data-act="signout">Sign out</button></div></div>
   <div class="card"><div class="row"><h3 class="grow">My profile</h3><button class="btn sm" data-act="editProfile">Edit</button></div>
     <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Start', S.settings['Start weight (kg)'] ? S.settings['Start weight (kg)'] + ' kg' : '–'], ['Goal', S.settings['Goal weight (kg)'] ? S.settings['Goal weight (kg)'] + ' kg' : (S.settings.Goal || '–')], ['Height', S.settings['Height (cm)'] ? S.settings['Height (cm)'] + ' cm' : '–'], ['Plan start', S.settings['Plan start date'] ? fmtD(S.settings['Plan start date']).slice(4) : '–'], ['Diet', S.settings.Diet || (diet === 'veg' ? 'Veg' : 'Non-veg')], ['Calories', kcalTarget() + ' kcal']].map(([k, v]) => `<div><span class="mute small">${k}</span><b style="font-size:16px">${esc(v)}</b></div>`).join('')}</div></div>
-  <div class="card"><h3>Appearance</h3><div class="mute small">Light, dark, or follow your phone</div><div class="themepick">${[['auto','Auto','tp-a'],['light','Light','tp-l'],['dark','Dark','tp-d']].map(([m, l, c]) => `<button data-theme-set="${m}" class="${(window.SaiTheme ? SaiTheme.get() : 'auto') === m ? 'on' : ''}"><span class="sw2 ${c}"><i></i><i></i></span>${l}</button>`).join('')}</div></div>
+  <div class="card"><h3>Appearance</h3><div class="mute small">Accent colour, and light, dark or follow your phone</div><div class="accpick">${[['indigo','Indigo','#6366f1,#8b5cf6'],['sunset','Sunset','#ff8a3d,#ff4d6d,#b53cff'],['ocean','Ocean','#38bdf8,#3b82f6'],['rose','Rose','#fb7185,#e11d48,#a21caf']].map(([a, l, c]) => `<button data-accent-set="${a}" class="${(document.documentElement.dataset.accent || 'indigo') === a ? 'on' : ''}"><i style="background:linear-gradient(135deg,${c})"></i>${l}</button>`).join('')}</div><div class="themepick">${[['auto','Auto','tp-a'],['light','Light','tp-l'],['dark','Dark','tp-d']].map(([m, l, c]) => `<button data-theme-set="${m}" class="${(window.SaiTheme ? SaiTheme.get() : 'auto') === m ? 'on' : ''}"><span class="sw2 ${c}"><i></i><i></i></span>${l}</button>`).join('')}</div></div>
   ${owner ? `<div class="card"><div class="row"><div class="grow"><h3>People & access</h3><div class="mute small">Add people, each with their own tracker sheet</div></div><button class="btn pri sm" data-act="openPeople">Manage</button></div></div>` : ''}
   <div class="card"><h2 style="font-size:24px;font-weight:900">Your week</h2><p class="mute small">6-day Push / Pull / Legs. Days can move – finish all 6 each week. Suggested 6:30 PM, 75–90 min.</p>
     <div class="sched">${sched.map(([d, k]) => `<div class="${d === dw ? 't' : ''}"><b>${WD[d]}</b><span>${k === 'rest' ? 'Rest · walk for your steps · coach call 12:00 PM' : DAYS[k] ? `${esc(DAYS[k].t)} · <span class="mute">${esc(DAYS[k].m)}</span> + 30 min cardio` : ''}</span></div>`).join('')}</div></div>
@@ -1194,6 +1316,7 @@ document.addEventListener('click', async e => {
   const d = b.dataset, keep = () => { const y = scrollY; rTrain(); scrollTo(0, y); window.SaiAnim && SaiAnim.mount(); };
   if (d.go) return go(d.go);
   if (d.export) { $('#sheet').classList.remove('on'); haptic(10); return exportDay(d.export); }
+  if (d.report) return openReportSheet(d.report, false);
   if (d.water) { const t = today(); const v = Math.max(0, Math.round(((num(day(t)['Water (L)']) || 0) + Number(d.water)) * 100) / 100); patchDay(t, { 'Water (L)': v }); haptic(10); return rToday(); }
   if (d.day) { const s = sess(); if (sessTouched(s) && !s.saved && s.dk !== d.day && !b.dataset.sure) { b.dataset.sure = 1; return toast('Sets logged – tap again to switch day'); } SESS = newSess(d.day); SESS.start = s.start; saveSess(); return rTrain(); }
   if (d.rest) { restDefault = Number(d.rest); LS.set('rest', restDefault); return rTrain(); }
@@ -1242,6 +1365,7 @@ document.addEventListener('click', async e => {
   if (a === 'discard') { SESS = null; LS.del(sKey()); return rTrain(); }
   if (a === 'saveCI') return saveCI();
   if (a === 'closeSheet') { $('#sheet').classList.remove('on'); return; }
+  if (a === 'sendReport') return sendReport(b);
   if (a === 'copyRep') return copyText($('#rep').textContent);
   if (a === 'copyInvite') return copyText($('#inviteTxt').textContent);
   if (a === 'closeSheet') return $('#sheet').classList.remove('on');
@@ -1275,7 +1399,8 @@ document.addEventListener('change', async e => {
   if (t.id === 'pWeek') { pWeek = Number(t.value); $('#rep').textContent = report(pWeek); return; }
   if (t.dataset.photo && t.files && t.files[0]) {
     const slot = t.dataset.photo, date = view === 'checkin' ? ciDate : today();
-    try { toast('Preparing photo…'); const data = await resizePhoto(t.files[0]); cachePhoto(date, slot, data); enqueue('uploadPhoto', [date, slot, data, hm()]); toast('Photo uploading to Drive'); }
+    try { toast('Preparing photo…'); const f0 = t.files[0], pk = [date, slot, f0.size, f0.lastModified].join('|'); if (window.__lastPhoto === pk) { t.value = ''; return toast('That photo is already uploading'); } window.__lastPhoto = pk; setTimeout(() => { if (window.__lastPhoto === pk) window.__lastPhoto = ''; }, 15000);
+      const data = await resizePhoto(f0); cachePhoto(date, slot, data); enqueue('uploadPhoto', [date, slot, data, hm()]); toast('Photo uploading to Drive'); }
     catch (err) { toast('Could not read that photo'); }
   }
 });
@@ -1338,6 +1463,7 @@ function showApp() {
   SESS = LS.get(sKey(), null);
   const c = LS.get(dataKey(), null);
   if (c) S = Object.assign({ settings: {}, days: {}, sets: [], me: null }, c);
+  S.server = LS.get('server', 1);
   const h = (location.hash || '').slice(1);
   if (Object.keys(DAYS).length) go(VIEWS.includes(h) ? h : 'today');
   syncUI();
@@ -1402,6 +1528,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   paint(get());
 
   document.addEventListener('click', e => {
+    const a = e.target.closest('[data-accent-set]');
+    if (a) { const v = a.dataset.accentSet; try { localStorage.setItem('saifit:accent', JSON.stringify(v)); } catch (_) {}
+      const doIt = () => { H.dataset.accent = v; document.querySelectorAll('[data-accent-set]').forEach(x => x.classList.toggle('on', x === a)); };
+      if (document.startViewTransition && !reduce) { const r = a.getBoundingClientRect(); H.style.setProperty('--tx', (r.left + r.width / 2) + 'px'); H.style.setProperty('--ty', (r.top + r.height / 2) + 'px'); document.startViewTransition(doIt); } else doIt();
+      return; }
     const b = e.target.closest('#thm, [data-theme-set]'); if (!b) return;
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     setTheme(b.id === 'thm' ? (H.dataset.theme === 'dark' ? 'light' : 'dark') : b.dataset.themeSet, x, y);
