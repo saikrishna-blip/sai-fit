@@ -1057,6 +1057,7 @@ html .demo.big .stage{background:var(--bg,#f4f5f9)}`;
     has: key => !!X[key],
     list: () => Object.keys(X),
     name: key => NAMES[key] || key,
+    muscles: key => (X[key] && X[key].muscles) ? X[key].muscles.slice() : [],
     html,
     mount(root) {
       injectCss();
