@@ -325,12 +325,12 @@ h1,h2,h3,h4,.logo,.clock,.big,.tile .v,.ring b,.sum b,.stats b,#auth h1,#onb h2,
 ::selection{background:color-mix(in srgb,var(--g2) 35%,transparent)}
 
 /* aurora backdrop */
-#aurora{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;overflow:hidden;filter:blur(60px) saturate(130%);opacity:.9;transition:opacity .6s}
-#aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;will-change:transform}
+#aurora{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;overflow:hidden;opacity:.9;transition:opacity .6s;contain:strict}
+#aurora i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;will-change:transform;transform:translateZ(0)}
 #aurora i:nth-child(1){background:radial-gradient(circle,var(--a1),transparent 62%);top:-10vmax;right:-8vmax;animation:au1 22s ease-in-out infinite}
 #aurora i:nth-child(2){background:radial-gradient(circle,var(--a2),transparent 62%);top:30vmax;left:-18vmax;animation:au2 28s ease-in-out infinite}
 #aurora i:nth-child(3){background:radial-gradient(circle,var(--a3),transparent 62%);bottom:-20vmax;right:4vmax;animation:au3 32s ease-in-out infinite}
-#aurora::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");opacity:.05;mix-blend-mode:overlay}
+
 @keyframes au1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-14vmax,10vmax) scale(1.15)}}
 @keyframes au2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(16vmax,-8vmax) scale(.9)}}
 @keyframes au3{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-10vmax,-14vmax) scale(1.2)}}
@@ -434,7 +434,7 @@ input.f:focus,select.f:focus,textarea.f:focus,.set input:focus{border-color:colo
 .demo{border-radius:16px}
 .demo .ph{background:var(--grad);color:#fff}
 html[data-theme=dark] .demo{background:#0a0b10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-html[data-theme=dark] .demo svg{filter:invert(1) hue-rotate(180deg) saturate(1.3) brightness(1.05)}
+html[data-theme=dark] .demo{background:#0b0c12}
 html[data-theme=dark] .hero .demo.pic{background:#0a0b10}
 .rest{bottom:calc(96px + env(safe-area-inset-bottom))}
 .rest .in{background:var(--grad);background-size:160% 160%;animation:gshift 6s ease infinite;color:#fff;border-radius:24px;box-shadow:0 20px 50px -12px rgba(var(--g2r),.6)}
@@ -472,7 +472,7 @@ nav.tabs button.on svg{transform:translateY(-2px) scale(1.12);filter:drop-shadow
 
 /* toast, sheet */
 .toast{background:color-mix(in srgb,var(--cardS) 82%,transparent);color:var(--ink);border:1px solid var(--line2);backdrop-filter:blur(18px);border-radius:16px;box-shadow:0 18px 40px -14px rgba(0,0,0,.5)}
-.sheet{background:rgba(5,6,10,.55);backdrop-filter:blur(6px)}
+.sheet{background:rgba(5,6,10,.62)}
 .sheet .pan{background:var(--cardS);border:1px solid var(--line);border-bottom:0;border-radius:30px 30px 0 0;transition:transform .5s var(--spring)}
 .sheet .pan::before{content:"";display:block;width:42px;height:5px;border-radius:9px;background:var(--line2);margin:-8px auto 14px}
 .keybox{border-color:var(--g2);background:var(--card2)}
@@ -515,6 +515,7 @@ html[data-theme=dark]{--acc:var(--g2);--acc2:color-mix(in srgb,var(--g1) 75%,#ff
 html[data-theme=light]{--acc:var(--g2);--acc2:color-mix(in srgb,var(--g2) 80%,#000)}
 html[data-theme=dark]{--bg:#050507;--cardS:#121318;--card:rgba(18,19,25,.82)}
 .rp .rprow{display:flex;gap:12px;align-items:center;margin:14px 0 8px;cursor:pointer}.rp .rprow input{width:22px;height:22px;accent-color:var(--g2);flex:none}.rp .rprow b{display:block;font-size:15.5px}.rp .rprow small{display:block;color:var(--mute);font-size:12.5px}
+.demogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dg{border:1px solid var(--line);background:var(--card2);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:left;font:650 12.5px var(--fb);color:var(--ink)}.dg .demo{border-radius:12px}.dg span{padding:0 4px 4px}
 .accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
 .accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
@@ -792,7 +793,7 @@ function rToday() {
   ${now.getHours() >= 19 && !ciDone ? `<button class="banner" data-go="checkin"><div class="grow"><b>Day-end check-in</b>Weight, meals 1–4, water, steps, sleep</div><span style="font-size:24px">→</span></button>` : ''}
   ${now.getDay() === 0 ? `<button class="banner g" data-go="progress"><div class="grow"><b>Coach call at 12:00 PM</b>Your weekly report is ready to copy</div><span style="font-size:24px">→</span></button>` : ''}
   <div class="hero">
-    ${firstKey && window.SaiAnim ? SaiAnim.html(firstKey).replace('class="demo"', 'class="demo pic"') : ''}
+    ${firstKey && window.SaiAnim ? SaiAnim.html(firstKey).replace('class="demo thumb"', 'class="demo thumb pic"') : ''}
     <div class="sub">${name ? `Hi ${esc(name)} · ` : ''}Week ${wk} · ${WD[now.getDay()]}</div>
     <h1>${D ? esc(D.t.split(' · ')[1]) + '<br>day' : 'Rest<br>day'}</h1>
     <div class="sub" style="max-width:56%">${D ? esc(D.m) + ' + 30 min cardio' : 'Walk for your steps. Coach call Sunday 12:00 PM.'}</div>
@@ -844,7 +845,7 @@ function rTrain() {
         <button class="tick" data-tick="${k}" data-j="${j}" aria-label="Set ${j + 1} done">${x.ok ? '✓' : ''}</button></div>`; }).join('')}
       </div>
       <div class="row" style="margin-top:8px"><button class="btn sm" data-addset="${k}">+ Set</button>${arr.length > 1 ? `<button class="btn sm" data-delset="${k}">− Set</button>` : ''}${formVid(k) ? `<a class="btn sm" style="margin-left:auto" href="${formVid(k)}" target="_blank" rel="noopener">▶ Form video</a>` : ''}</div>
-      <details class="how"><summary>How to do it</summary>${window.SaiAnim && SaiAnim.has(k) ? SaiAnim.html(k, { big: 1 }) : ""}<img src="${IMG[k]}" alt="Start (grey) and end (green) position from the guide" loading="lazy" style="max-width:220px"><ol>${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div><b class="w">Watch out:</b> ${esc(e.w)}</div>${formVid(k) ? `<a class="btn block" style="margin-top:10px" href="${formVid(k)}" target="_blank" rel="noopener">▶ Watch form video on YouTube</a>` : ''}</details>
+      <details class="how"><summary>How to do it</summary>${window.SaiAnim && SaiAnim.has(k) ? SaiAnim.html(k, { big: 1 }) : `<img src="${IMG[k]}" alt="Start (grey) and end (green) position from the guide" loading="lazy" style="max-width:220px">`}<ol>${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div><b class="w">Watch out:</b> ${esc(e.w)}</div>${formVid(k) ? `<a class="btn block" style="margin-top:10px" href="${formVid(k)}" target="_blank" rel="noopener">▶ Watch form video on YouTube</a>` : ''}</details>
     </div>`;
   }).join('');
   el.innerHTML = `
@@ -1252,6 +1253,7 @@ function rPlan() {
   <div class="card" style="margin-top:6px"><div class="me"><div class="av">${esc((me.name || me.email || '?')[0].toUpperCase())}</div><div class="grow"><b>${esc(me.name || me.email)}</b> ${me.role ? `<span class="badge">${esc(me.role)}</span>` : ''}<div class="mute small">${esc(me.email)}</div></div><button class="btn sm" data-act="signout">Sign out</button></div></div>
   <div class="card"><div class="row"><h3 class="grow">My profile</h3><button class="btn sm" data-act="editProfile">Edit</button></div>
     <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Start', S.settings['Start weight (kg)'] ? S.settings['Start weight (kg)'] + ' kg' : '–'], ['Goal', S.settings['Goal weight (kg)'] ? S.settings['Goal weight (kg)'] + ' kg' : (S.settings.Goal || '–')], ['Height', S.settings['Height (cm)'] ? S.settings['Height (cm)'] + ' cm' : '–'], ['Plan start', S.settings['Plan start date'] ? fmtD(S.settings['Plan start date']).slice(4) : '–'], ['Diet', S.settings.Diet || (diet === 'veg' ? 'Veg' : 'Non-veg')], ['Calories', kcalTarget() + ' kcal']].map(([k, v]) => `<div><span class="mute small">${k}</span><b style="font-size:16px">${esc(v)}</b></div>`).join('')}</div></div>
+  ${window.SaiAnim ? `<div class="card"><div class="row"><div class="grow"><h3>Exercise demos</h3><div class="mute small">${SaiAnim.list().length} animated exercises with form tips, muscles and common mistakes</div></div><button class="btn sm" data-act="demos">Open</button></div></div>` : ''}
   <div class="card"><h3>Appearance</h3><div class="mute small">Accent colour, and light, dark or follow your phone</div><div class="accpick">${[['indigo','Indigo','#6366f1,#8b5cf6'],['sunset','Sunset','#ff8a3d,#ff4d6d,#b53cff'],['ocean','Ocean','#38bdf8,#3b82f6'],['rose','Rose','#fb7185,#e11d48,#a21caf']].map(([a, l, c]) => `<button data-accent-set="${a}" class="${(document.documentElement.dataset.accent || 'indigo') === a ? 'on' : ''}"><i style="background:linear-gradient(135deg,${c})"></i>${l}</button>`).join('')}</div><div class="themepick">${[['auto','Auto','tp-a'],['light','Light','tp-l'],['dark','Dark','tp-d']].map(([m, l, c]) => `<button data-theme-set="${m}" class="${(window.SaiTheme ? SaiTheme.get() : 'auto') === m ? 'on' : ''}"><span class="sw2 ${c}"><i></i><i></i></span>${l}</button>`).join('')}</div></div>
   ${owner ? `<div class="card"><div class="row"><div class="grow"><h3>People & access</h3><div class="mute small">Add people, each with their own tracker sheet</div></div><button class="btn pri sm" data-act="openPeople">Manage</button></div></div>` : ''}
   <div class="card"><h2 style="font-size:24px;font-weight:900">Your week</h2><p class="mute small">6-day Push / Pull / Legs. Days can move – finish all 6 each week. Suggested 6:30 PM, 75–90 min.</p>
@@ -1270,6 +1272,17 @@ function rPlan() {
   <p class="mute small" style="text-align:center">From the coach's plan and gym guide. Not medical advice.</p>`;
 }
 async function loadPeople() { try { people = await gs('listUsers'); if ($('#sheet').classList.contains('on') && $('#peopleList')) renderPeople(); } catch (e) { toast(e.message); } }
+function openDemos() {
+  const keys = SaiAnim.list();
+  openSheet(`<h2 style="font-size:22px">Exercise demos</h2><p class="mute small" style="margin:4px 0 12px">Tap one for the full player: slow motion, step-by-step, side / 45° / front, muscles and common mistakes.</p>
+    <div class="demogrid">${keys.map((k, i) => `<button class="dg" data-demo="${k}">${SaiAnim.html(k, { offset: i * 400 })}<span>${esc(SaiAnim.name(k))}</span></button>`).join('')}</div>`);
+  SaiAnim.mount($('#sheetPan'));
+}
+function openDemo(k) {
+  const e = EX[k];
+  openSheet(`<div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="demos" aria-label="Back to all demos">‹ All</button><h2 class="grow" style="font-size:20px;margin-left:6px">${esc(SaiAnim.name(k))}</h2></div>${SaiAnim.html(k, { big: 1 })}${e && e.s ? `<ol class="small" style="margin:10px 0 0 18px">${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}`);
+  SaiAnim.mount($('#sheetPan'));
+}
 function openSheet(html) { $('#sheetPan').innerHTML = html; $('#sheet').classList.add('on'); $('#sheetPan').scrollTop = 0; }
 function renderPeople() {
   openSheet(`<div class="row"><h2 class="grow" style="font-size:26px;font-weight:900">People & access</h2><button class="btn sm" data-act="closeSheet">Close</button></div>
@@ -1317,6 +1330,7 @@ document.addEventListener('click', async e => {
   if (d.go) return go(d.go);
   if (d.export) { $('#sheet').classList.remove('on'); haptic(10); return exportDay(d.export); }
   if (d.report) return openReportSheet(d.report, false);
+  if (d.demo) return openDemo(d.demo);
   if (d.water) { const t = today(); const v = Math.max(0, Math.round(((num(day(t)['Water (L)']) || 0) + Number(d.water)) * 100) / 100); patchDay(t, { 'Water (L)': v }); haptic(10); return rToday(); }
   if (d.day) { const s = sess(); if (sessTouched(s) && !s.saved && s.dk !== d.day && !b.dataset.sure) { b.dataset.sure = 1; return toast('Sets logged – tap again to switch day'); } SESS = newSess(d.day); SESS.start = s.start; saveSess(); return rTrain(); }
   if (d.rest) { restDefault = Number(d.rest); LS.set('rest', restDefault); return rTrain(); }
@@ -1365,6 +1379,7 @@ document.addEventListener('click', async e => {
   if (a === 'discard') { SESS = null; LS.del(sKey()); return rTrain(); }
   if (a === 'saveCI') return saveCI();
   if (a === 'closeSheet') { $('#sheet').classList.remove('on'); return; }
+  if (a === 'demos') return openDemos();
   if (a === 'sendReport') return sendReport(b);
   if (a === 'copyRep') return copyText($('#rep').textContent);
   if (a === 'copyInvite') return copyText($('#inviteTxt').textContent);
