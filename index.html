@@ -522,8 +522,8 @@ html[data-theme=dark]{--bg:#050507;--cardS:#121318;--card:rgba(18,19,25,.82)}
 .accpick button.on{border-color:var(--g2);box-shadow:0 0 0 3px rgba(var(--g2r),.2)}
 </style>
 <canvas id="fx"></canvas>
-<script src="anim.js"></script>
-<script src="report.js"></script>
+<script src="anim.js?v=10"></script>
+<script src="report.js?v=10"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -739,7 +739,12 @@ function render() {
   const t = today();
   setTimeout(() => window.SaiAnim && SaiAnim.mount(), 0);
   $('#hdrDate').textContent = `${fmtD(t)} · Week ${weekOf(t)}`;
-  ({ today: rToday, train: rTrain, checkin: rCheckin, progress: rProgress, plan: rPlan })[view]();
+  try { ({ today: rToday, train: rTrain, checkin: rCheckin, progress: rProgress, plan: rPlan })[view](); }
+  catch (e) {
+    console.error(e);
+    const el = $('#v-' + view);
+    if (el) el.innerHTML = `<div class="card"><h3>Something went wrong showing this screen</h3><p class="mute small" style="margin:6px 0 12px">${esc(e.message || e)}</p><button class="btn pri block" onclick="location.reload()">Reload the app</button></div>`;
+  }
   tick();
 }
 function go(v) {
@@ -1253,7 +1258,7 @@ function rPlan() {
   <div class="card" style="margin-top:6px"><div class="me"><div class="av">${esc((me.name || me.email || '?')[0].toUpperCase())}</div><div class="grow"><b>${esc(me.name || me.email)}</b> ${me.role ? `<span class="badge">${esc(me.role)}</span>` : ''}<div class="mute small">${esc(me.email)}</div></div><button class="btn sm" data-act="signout">Sign out</button></div></div>
   <div class="card"><div class="row"><h3 class="grow">My profile</h3><button class="btn sm" data-act="editProfile">Edit</button></div>
     <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Start', S.settings['Start weight (kg)'] ? S.settings['Start weight (kg)'] + ' kg' : '–'], ['Goal', S.settings['Goal weight (kg)'] ? S.settings['Goal weight (kg)'] + ' kg' : (S.settings.Goal || '–')], ['Height', S.settings['Height (cm)'] ? S.settings['Height (cm)'] + ' cm' : '–'], ['Plan start', S.settings['Plan start date'] ? fmtD(S.settings['Plan start date']).slice(4) : '–'], ['Diet', S.settings.Diet || (diet === 'veg' ? 'Veg' : 'Non-veg')], ['Calories', kcalTarget() + ' kcal']].map(([k, v]) => `<div><span class="mute small">${k}</span><b style="font-size:16px">${esc(v)}</b></div>`).join('')}</div></div>
-  ${window.SaiAnim ? `<div class="card"><div class="row"><div class="grow"><h3>Exercise demos</h3><div class="mute small">${SaiAnim.list().length} animated exercises with form tips, muscles and common mistakes</div></div><button class="btn sm" data-act="demos">Open</button></div></div>` : ''}
+  ${window.SaiAnim && SaiAnim.list ? `<div class="card"><div class="row"><div class="grow"><h3>Exercise demos</h3><div class="mute small">${SaiAnim.list().length} animated exercises with form tips, muscles and common mistakes</div></div><button class="btn sm" data-act="demos">Open</button></div></div>` : ''}
   <div class="card"><h3>Appearance</h3><div class="mute small">Accent colour, and light, dark or follow your phone</div><div class="accpick">${[['indigo','Indigo','#6366f1,#8b5cf6'],['sunset','Sunset','#ff8a3d,#ff4d6d,#b53cff'],['ocean','Ocean','#38bdf8,#3b82f6'],['rose','Rose','#fb7185,#e11d48,#a21caf']].map(([a, l, c]) => `<button data-accent-set="${a}" class="${(document.documentElement.dataset.accent || 'indigo') === a ? 'on' : ''}"><i style="background:linear-gradient(135deg,${c})"></i>${l}</button>`).join('')}</div><div class="themepick">${[['auto','Auto','tp-a'],['light','Light','tp-l'],['dark','Dark','tp-d']].map(([m, l, c]) => `<button data-theme-set="${m}" class="${(window.SaiTheme ? SaiTheme.get() : 'auto') === m ? 'on' : ''}"><span class="sw2 ${c}"><i></i><i></i></span>${l}</button>`).join('')}</div></div>
   ${owner ? `<div class="card"><div class="row"><div class="grow"><h3>People & access</h3><div class="mute small">Add people, each with their own tracker sheet</div></div><button class="btn pri sm" data-act="openPeople">Manage</button></div></div>` : ''}
   <div class="card"><h2 style="font-size:24px;font-weight:900">Your week</h2><p class="mute small">6-day Push / Pull / Legs. Days can move – finish all 6 each week. Suggested 6:30 PM, 75–90 min.</p>
@@ -1273,6 +1278,7 @@ function rPlan() {
 }
 async function loadPeople() { try { people = await gs('listUsers'); if ($('#sheet').classList.contains('on') && $('#peopleList')) renderPeople(); } catch (e) { toast(e.message); } }
 function openDemos() {
+  if (!window.SaiAnim || !SaiAnim.list) { toast('Updating the app – reloading'); return setTimeout(() => location.reload(), 600); }
   const keys = SaiAnim.list();
   openSheet(`<h2 style="font-size:22px">Exercise demos</h2><p class="mute small" style="margin:4px 0 12px">Tap one for the full player: slow motion, step-by-step, side / 45° / front, muscles and common mistakes.</p>
     <div class="demogrid">${keys.map((k, i) => `<button class="dg" data-demo="${k}">${SaiAnim.html(k, { offset: i * 400 })}<span>${esc(SaiAnim.name(k))}</span></button>`).join('')}</div>`);
@@ -1280,6 +1286,7 @@ function openDemos() {
 }
 function openDemo(k) {
   const e = EX[k];
+  if (!window.SaiAnim || !SaiAnim.name) return openDemos();
   openSheet(`<div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="demos" aria-label="Back to all demos">‹ All</button><h2 class="grow" style="font-size:20px;margin-left:6px">${esc(SaiAnim.name(k))}</h2></div>${SaiAnim.html(k, { big: 1 })}${e && e.s ? `<ol class="small" style="margin:10px 0 0 18px">${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}`);
   SaiAnim.mount($('#sheetPan'));
 }
