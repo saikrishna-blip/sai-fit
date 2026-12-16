@@ -516,14 +516,20 @@ html[data-theme=light]{--acc:var(--g2);--acc2:color-mix(in srgb,var(--g2) 80%,#0
 html[data-theme=dark]{--bg:#050507;--cardS:#121318;--card:rgba(18,19,25,.82)}
 .rp .rprow{display:flex;gap:12px;align-items:center;margin:14px 0 8px;cursor:pointer}.rp .rprow input{width:22px;height:22px;accent-color:var(--g2);flex:none}.rp .rprow b{display:block;font-size:15.5px}.rp .rprow small{display:block;color:var(--mute);font-size:12.5px}
 .demogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dg{border:1px solid var(--line);background:var(--card2);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:left;font:650 12.5px var(--fb);color:var(--ink)}.dg .demo{border-radius:12px}.dg span{padding:0 4px 4px}
+.tg .tgrows{display:grid;gap:8px;margin-top:12px}.tgr{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 6px;border-radius:18px;background:var(--card2);border:1px solid var(--line);text-align:left;width:100%;color:var(--ink);font:inherit}
+.tgr b{font-size:15.5px}.tgr .chev{font-size:26px;color:var(--mute);padding-right:4px}.tgw{display:flex;gap:4px;margin:6px 0 4px}.tgw i{width:18px;height:6px;border-radius:4px;background:var(--line2)}.tgw i.d{background:var(--gradOk)}.tgw i.t{outline:2px solid var(--g2);outline-offset:1px}
+.tgcheer{margin-top:12px;display:grid;gap:8px}.ch{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:20px;display:grid;place-items:center;transition:transform .3s var(--spring)}.ch:active,.ch.sent{transform:scale(1.25)}
+.shrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.shrow:first-child{border-top:0}.shrow b{display:block;font-size:15px}.shrow small{display:block;color:var(--mute);font-size:12.5px}.shrow input{width:24px;height:24px;accent-color:var(--g2)}
+.pbars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:10px}.pbars i{flex:1;border-radius:5px 5px 2px 2px;background:var(--grad)}.pw{padding:8px 0;border-top:1px solid var(--line)}.pw:first-of-type{border-top:0}
+.cheerin{width:100%;text-align:left;display:grid;gap:4px;font:inherit;color:var(--ink);background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 18%,var(--card)),var(--card));animation:pop .6s var(--spring) both}.cheerin .ce{font-size:20px;margin-right:6px}
 .accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
 .accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
 .accpick button.on{border-color:var(--g2);box-shadow:0 0 0 3px rgba(var(--g2r),.2)}
 </style>
 <canvas id="fx"></canvas>
-<script src="anim.js"></script>
-<script src="report.js"></script>
+<script src="anim.js?v=11"></script>
+<script src="report.js?v=11"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -605,10 +611,11 @@ function rx(k, dk, wk) {
   const reps = e.plank ? (wk >= 5 ? '2–3 min' : '1–2 min') : e.reps;
   return { sets, reps, txt: `${sets} × ${reps}${e.side ? ' each side' : ''}` };
 }
-function saveCache() { LS.set(dataKey(), { settings: S.settings, days: S.days, sets: S.sets, me: S.me }); }
+function saveCache() { LS.set(dataKey(), { settings: S.settings, days: S.days, sets: S.sets, me: S.me, partners: S.partners || [], cheers: S.cheers || [] }); }
 function ingest(r) {
   if (r.plan) { applyPlan(r.plan); LS.set('plan', r.plan); }
   S.me = r.me; S.settings = r.settings || {}; S.server = r.server || 1; LS.set('server', S.server);
+  if (r.partners) S.partners = r.partners; if (r.cheers) S.cheers = r.cheers;
   if (S.settings.Diet) { diet = S.settings.Diet === 'Veg' ? 'veg' : 'nonveg'; LS.set('diet', diet); }
   S.days = {}; (r.days || []).forEach(d => S.days[d.Date] = d);
   S.sets = r.sets || [];
@@ -739,7 +746,12 @@ function render() {
   const t = today();
   setTimeout(() => window.SaiAnim && SaiAnim.mount(), 0);
   $('#hdrDate').textContent = `${fmtD(t)} · Week ${weekOf(t)}`;
-  ({ today: rToday, train: rTrain, checkin: rCheckin, progress: rProgress, plan: rPlan })[view]();
+  try { ({ today: rToday, train: rTrain, checkin: rCheckin, progress: rProgress, plan: rPlan })[view](); }
+  catch (e) {
+    console.error(e);
+    const el = $('#v-' + view);
+    if (el) el.innerHTML = `<div class="card"><h3>Something went wrong showing this screen</h3><p class="mute small" style="margin:6px 0 12px">${esc(e.message || e)}</p><button class="btn pri block" onclick="location.reload()">Reload the app</button></div>`;
+  }
   tick();
 }
 function go(v) {
@@ -789,7 +801,7 @@ function rToday() {
   const s = SESS && SESS.date === t && sessTouched(SESS) && !SESS.saved;
   const name = (S.settings.Name || S.me && S.me.name || '').split(' ')[0];
   const lw = num(r['Actual weight (kg)']) || latestWeight();
-  $('#v-today').innerHTML = `
+  $('#v-today').innerHTML = `${cheersBanner()}
   ${now.getHours() >= 19 && !ciDone ? `<button class="banner" data-go="checkin"><div class="grow"><b>Day-end check-in</b>Weight, meals 1–4, water, steps, sleep</div><span style="font-size:24px">→</span></button>` : ''}
   ${now.getDay() === 0 ? `<button class="banner g" data-go="progress"><div class="grow"><b>Coach call at 12:00 PM</b>Your weekly report is ready to copy</div><span style="font-size:24px">→</span></button>` : ''}
   <div class="hero">
@@ -979,7 +991,7 @@ function saveCI() {
 }
 
 /* ---------- DAY REPORT (PDF) ---------- */
-const phKey = (date, slot) => 'ph:' + (AUTH ? AUTH.email : '') + ':' + date + ':' + slot;
+const phKey = (date, slot) => 'ph:' + ((S.me && S.me.email) || (AUTH ? AUTH.email : '')) + ':' + date + ':' + slot;
 function cachePhoto(date, slot, dataUrl) {
   // keep a small local copy so the report has the picture even before Drive finishes, prune after 3 days
   const img = new Image();
@@ -1043,21 +1055,26 @@ function reportData(date) {
     generated: `${now.getDate()} ${now.toLocaleString('en', { month: 'short' })} ${now.getFullYear()}, ${now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`
   };
 }
-async function exportDay(date) {
+async function reportWithPhotos(date, partnerEmail) {
+  const p = partnerEmail ? partnerBy(partnerEmail) : null;
+  const D = p ? withUser(p, () => reportData(date)) : reportData(date);
+  const r = p ? ((p.days || []).find(x => x.Date === date) || {}) : day(date);
+  if (S.server >= 2 && navigator.onLine && (!p || p.sharePhotos)) {
+    await Promise.all(D.photos.map(async (ph, i) => {
+      if (ph.src && ph.src.startsWith('data:')) return;
+      const slot = i === 0 ? 'Weight' : i === 1 ? 'Gym' : 'Meal ' + (i - 1), url = r[slot === 'Weight' ? 'Weight photo' : slot + ' photo'];
+      ph.src = ''; if (!url) return;
+      try { const x = p ? await gs('getPartnerPhoto', p.email, url) : await gs('getPhoto', url); if (x && x.data) { ph.src = x.data; if (!p) cachePhoto(date, slot, x.data); } } catch (e) {}
+    }));
+  } else if (p) D.photos.forEach(ph => { if (!(ph.src || '').startsWith('data:')) ph.src = ''; });
+  return D;
+}
+async function exportDay(date, partnerEmail) {
   if (!window.SaiReport) { toast('Report not loaded yet – try again'); return; }
   const w = window.open('', '_blank');
   if (!w) { toast('Allow pop-ups for Sai Fit to export the PDF'); return; }
   w.document.write('<!DOCTYPE html><title>Preparing report…</title><body style="margin:0;display:grid;place-content:center;height:100vh;background:#0b0c14;color:#fff;font:600 16px system-ui">Preparing your day report…</body>');
-  const D = reportData(date), r = day(date);
-  // photos older than the local copy: ask the upgraded server for them (each person can only fetch their own)
-  if (S.server >= 2 && navigator.onLine) {
-    await Promise.all(D.photos.map(async (p, i) => {
-      if (p.src && p.src.startsWith('data:')) return;
-      const slot = i === 0 ? 'Weight' : i === 1 ? 'Gym' : 'Meal ' + (i - 1), url = r[slot === 'Weight' ? 'Weight photo' : slot + ' photo'];
-      if (!url) return;
-      try { const x = await gs('getPhoto', url); if (x && x.data) { p.src = x.data; cachePhoto(date, slot, x.data); } } catch (e) {}
-    }));
-  }
+  const D = await reportWithPhotos(date, partnerEmail);
   const fonts = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');";
   const bar = `<style>@media print{#bar{display:none!important}}@media screen{body{background:#2a2c38!important}.page{margin:0 auto 18px;box-shadow:0 20px 50px -20px #000}}
     #bar{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;padding:12px 14px;background:rgba(11,12,22,.92);backdrop-filter:blur(10px);color:#fff;font:600 14px Inter,system-ui,sans-serif;margin-bottom:14px}
@@ -1085,15 +1102,7 @@ function loadScript(src) {
   return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the PDF tools – check your internet')); document.head.appendChild(s); });
 }
 async function buildReportHtml(date) {
-  const D = reportData(date), r = day(date);
-  if (S.server >= 2 && navigator.onLine) {
-    await Promise.all(D.photos.map(async (p, i) => {
-      if (p.src && p.src.startsWith('data:')) return;
-      const slot = i === 0 ? 'Weight' : i === 1 ? 'Gym' : 'Meal ' + (i - 1), url = r[slot === 'Weight' ? 'Weight photo' : slot + ' photo'];
-      p.src = ''; if (!url) return;
-      try { const x = await gs('getPhoto', url); if (x && x.data) { p.src = x.data; cachePhoto(date, slot, x.data); } } catch (e) {}
-    }));
-  }
+  const D = await reportWithPhotos(date);
   const cs = getComputedStyle(document.documentElement), g = v => cs.getPropertyValue(v).trim();
   const swap = [['#ff8a3d', g('--g1')], ['#ffb36b', g('--g1')], ['#ff4d6d', g('--g2')], ['#ff6f91', g('--g2')], ['#b53cff', g('--g3')], ['#c77dff', g('--g3')], ['255,77,109', g('--g2r')], ['124,92,255', g('--g3r')], ['255,170,90', g('--g1r')]];
   const fonts = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');";
@@ -1173,6 +1182,116 @@ async function sendReport(btn) {
   }
 }
 
+/* ---------- TOGETHER: opt-in sharing between people ---------- */
+const partners = () => S.partners || [];
+const partnerBy = email => partners().find(p => p.email === email);
+// run fn with the app's data swapped to a partner's shared data (synchronous only)
+function withUser(p, fn) {
+  const keepS = S, keepDiet = diet;
+  const days = {}; (p.days || []).forEach(d => days[d.Date] = d);
+  S = { settings: p.settings || {}, days, sets: p.sets || [], me: { email: p.email, name: p.name }, server: keepS.server, partners: [] };
+  diet = (p.settings && p.settings.Diet) === 'Veg' ? 'veg' : 'nonveg';
+  try { return fn(); } finally { S = keepS; diet = keepDiet; }
+}
+function weekSessions(dateStr) {
+  const d0 = pd(dateStr), mon = new Date(d0); mon.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); const s = ymd(d); return { s, d, done: day(s).Attended === 'Yes' }; });
+}
+function streakDays(endStr) { // consecutive days (back from today/yesterday) with a workout or a 60%+ day score
+  let n = 0; const d = pd(endStr);
+  for (let i = 0; i < 120; i++) {
+    const s = ymd(d), dk = BY_WEEKDAY[d.getDay()], ok = day(s).Attended === 'Yes' || dayScore(s, dk).pct >= 60;
+    if (ok) n++; else if (i > 0 || s !== today()) break;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+function personSummary(t) {
+  const dk = BY_WEEKDAY[pd(t).getDay()], sc = dayScore(t, dk), wk = weekSessions(t);
+  return { sc, wk, sessions: wk.filter(x => x.done).length, streak: streakDays(t), steps: num(day(t).Steps) || 0, water: num(day(t)['Water (L)']) || 0, waterT: waterTarget() };
+}
+function miniRing(pct, size) {
+  const r = size / 2 - 5, C = 2 * Math.PI * r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--card2)" stroke-width="7"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--g2)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" style="font:700 ${size / 4.2}px var(--fd);fill:var(--ink)">${pct}%</text></svg>`;
+}
+const CHEERS = ['👏', '🔥', '💪', '⭐', '❤️', '🙌'];
+function togetherCard() {
+  if (S.server < 2) return '';
+  const t = today(), ps = partners();
+  if (!ps.length) return `<div class="card tg"><div class="row"><div class="grow"><h3>Together</h3><div class="mute small">Share your progress with each other to follow days, streaks and day reports, and send cheers.</div></div><button class="btn sm" data-act="sharing">Set up</button></div></div>`;
+  const me = personSummary(t);
+  const myName = (S.settings.Name || (S.me && S.me.name) || 'You').split(' ')[0];
+  const rows = [{ name: myName + ' (you)', s: me, me: 1 }].concat(ps.map(p => ({ name: p.name.split(' ')[0], email: p.email, s: withUser(p, () => personSummary(t)), p })));
+  const team = rows.length > 1 ? Math.min(...rows.map(r => r.s.streak)) : 0;
+  return `<div class="card tg"><div class="row"><div class="grow"><h3>Together</h3><div class="mute small">${team ? `🔥 ${team}-day team streak` : 'Start a team streak today'} · today's progress</div></div><button class="btn sm" data-act="sharing" aria-label="Sharing settings">Sharing</button></div>
+    <div class="tgrows">${rows.map(r => `<${r.me ? 'div' : 'button'} class="tgr"${r.me ? '' : ` data-partner="${esc(r.email)}"`}>
+      ${miniRing(r.s.sc.pct, 58)}
+      <div class="grow"><b>${esc(r.name)}</b><div class="tgw">${r.s.wk.map(x => `<i class="${x.done ? 'd' : ''} ${x.s === t ? 't' : ''}" title="${esc(fmtD(x.s))}"></i>`).join('')}</div>
+      <div class="mute small">${r.s.sessions}/6 sessions · ${r.s.streak ? r.s.streak + '-day streak' : 'no streak yet'}</div></div>
+      ${r.me ? '' : '<span class="chev" aria-hidden="true">›</span>'}</${r.me ? 'div' : 'button'}>`).join('')}</div>
+    ${ps.length ? `<div class="tgcheer">${ps.map(p => `<div class="row" style="gap:6px;flex-wrap:wrap"><span class="mute small" style="margin-right:2px">Cheer ${esc(p.name.split(' ')[0])}</span>${CHEERS.map(c => `<button class="ch" data-cheer="${c}" data-to="${esc(p.email)}" aria-label="Send ${c}">${c}</button>`).join('')}</div>`).join('')}</div>` : ''}
+  </div>`;
+}
+function openPartner(email) {
+  const p = partnerBy(email); if (!p) return;
+  const t = today();
+  const html = withUser(p, () => {
+    const s = personSummary(t), r = day(t);
+    const steps14 = Array.from({ length: 14 }, (_, i) => { const d = pd(t); d.setDate(d.getDate() - 13 + i); const k = ymd(d); return [k, num(day(k).Steps) || 0]; });
+    const smax = Math.max(8000, ...steps14.map(x => x[1]));
+    const wts = Object.keys(S.days).sort().map(d => [d, num(S.days[d]['Actual weight (kg)'])]).filter(x => x[1]);
+    const recent = Object.keys(S.days).sort().reverse().filter(d => S.days[d].Attended === 'Yes').slice(0, 5).map(d => {
+      const rows = S.sets.filter(x => x.Date === d), vol = rows.reduce((a, x) => a + (num(x['Weight (kg)']) || 0) * (num(x.Reps) || 0), 0);
+      return `<div class="row pw"><div class="grow"><b>${esc(S.days[d].Workout || 'Workout')}</b><div class="mute small">${esc(fmtD(d))} · ${rows.length} sets${S.days[d]['Workout duration (min)'] ? ' · ' + S.days[d]['Workout duration (min)'] + ' min' : ''}</div></div><b>${Math.round(vol).toLocaleString('en-IN')} kg</b></div>`;
+    }).join('') || '<div class="mute small">No workouts logged in the last 6 weeks.</div>';
+    const last7 = Array.from({ length: 7 }, (_, i) => { const d = pd(t); d.setDate(d.getDate() - i); return ymd(d); });
+    return `<div class="row" style="margin-bottom:6px"><div class="av" style="width:46px;height:46px;font-size:20px">${esc(p.name[0] || '?')}</div><div class="grow" style="margin-left:10px"><h2 style="font-size:22px">${esc(p.name)}</h2><div class="mute small">${s.streak ? `🔥 ${s.streak}-day streak · ` : ''}${s.sessions}/6 sessions this week</div></div></div>
+      <div class="card"><div class="row" style="gap:14px">${miniRing(s.sc.pct, 84)}<div class="grow checks">${s.sc.items.map(([l, ok]) => `<div class="${ok ? 'y' : ''}"><i>${ok ? '✓' : ''}</i>${esc(l)}</div>`).join('')}</div></div></div>
+      <div class="card"><h3>Steps · 14 days</h3><div class="pbars">${steps14.map(([d, v]) => `<i style="height:${Math.max(4, v / smax * 100).toFixed(0)}%" title="${esc(fmtD(d))}: ${v}"></i>`).join('')}</div></div>
+      ${p.shareWeight && wts.length > 1 ? `<div class="card"><h3>Weight</h3><div class="mute small">${wts[0][1]} kg → ${wts[wts.length - 1][1]} kg (${(Math.round((wts[wts.length - 1][1] - wts[0][1]) * 10) / 10)} kg since ${esc(fmtD(wts[0][0]))})</div></div>` : ''}
+      <div class="card"><h3>Recent workouts</h3>${recent}</div>
+      <div class="card"><h3>Day report</h3><div class="mute small" style="margin-bottom:10px">Open ${esc(p.name.split(' ')[0])}'s 2-page report for a day${p.sharePhotos ? ', with photos' : ' (photos only if they share them)'}.</div>
+        <div class="pills">${last7.map(d => `<button data-export="${d}" data-partner="${esc(p.email)}">${esc(fmtD(d).replace(/ \w+$/, ''))}</button>`).join('')}</div></div>
+      <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="mute small" style="margin-right:4px">Send a cheer</span>${CHEERS.map(c => `<button class="ch" data-cheer="${c}" data-to="${esc(p.email)}">${c}</button>`).join('')}</div></div>`;
+  });
+  openSheet(html);
+}
+async function openSharing() {
+  if (S.server < 2) return toast('Sharing needs the server upgrade');
+  openSheet(`<h2 style="font-size:22px">Sharing</h2><p class="mute small" style="margin:4px 0 12px">Choose who can follow your progress. Nothing is shared until you switch it on, and you can stop any time.</p><div id="shareBody" class="mute">Loading people…</div>`);
+  try { S.people = await gs('listPeople'); } catch (e) { $('#shareBody').textContent = 'Could not load people: ' + e.message; return; }
+  const mine = String(S.settings['Share with'] || '').toLowerCase().split(/[,;\s]+/).filter(Boolean);
+  const sw = (id, on, label, sub) => `<label class="shrow"><span class="grow"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
+  $('#shareBody').outerHTML = `<div class="card">${S.people.length ? S.people.map((p, i) => sw('sh_' + i, mine.includes(p.email), 'Share with ' + esc(p.name), esc(p.email))).join('') : '<div class="mute small">No one else is in the app yet.</div>'}</div>
+    <div class="card"><h3>What they see</h3><div class="mute small" style="margin:2px 0 6px">Always: workouts, sets, day score, meals status, water, steps, sleep and notes.</div>
+      ${sw('sh_w', S.settings['Share weight'] === 'Yes', 'Include weight', 'Weigh-ins and weight trend')}
+      ${sw('sh_p', S.settings['Share photos'] === 'Yes', 'Include photos', 'Weigh-in, gym and meal photos in day reports')}
+      <div class="mute small" style="margin-top:8px">Body measurements are never shared.</div></div>
+    <button class="btn pri block" data-act="saveSharing">Save sharing</button>`;
+}
+async function saveSharing(btn) {
+  if (btn.disabled) return; btn.disabled = true;
+  const emails = (S.people || []).filter((p, i) => $('#sh_' + i) && $('#sh_' + i).checked).map(p => p.email);
+  const fields = { 'Share with': emails.join(', '), 'Share weight': $('#sh_w').checked ? 'Yes' : 'No', 'Share photos': $('#sh_p').checked ? 'Yes' : 'No' };
+  try {
+    S.settings = await gs('saveProfile', fields); saveCache();
+    $('#sheet').classList.remove('on'); toast(emails.length ? 'Sharing saved' : 'Sharing turned off'); render();
+  } catch (e) { btn.disabled = false; toast('Could not save: ' + e.message); }
+}
+async function sendCheer(b) {
+  if (b.disabled) return; b.disabled = true; haptic(15);
+  b.classList.add('sent');
+  try { await gs('cheer', b.dataset.to, b.dataset.cheer, today(), ''); toast(`${b.dataset.cheer} sent`); }
+  catch (e) { toast(e.message || 'Could not send'); }
+  setTimeout(() => { b.disabled = false; b.classList.remove('sent'); }, 1200);
+}
+function cheersBanner() {
+  const seen = LS.get('cheersSeen', ''), list = (S.cheers || []).filter(c => String(c.At) > seen);
+  if (!list.length) return '';
+  const top = list.slice(-3).reverse();
+  return `<button class="card cheerin" data-act="cheersSeen">${top.map(c => `<div><span class="ce">${esc(c.Emoji)}</span><b>${esc((c['From name'] || 'Someone').split(' ')[0])}</b> cheered you${c.Note ? ': ' + esc(c.Note) : ''}</div>`).join('')}<div class="mute small" style="margin-top:4px">Tap to clear</div></button>`;
+}
+
 /* ---------- PROGRESS ---------- */
 let pEx = LS.get('pEx', 'bench'), pWeek = null;
 function rProgress() {
@@ -1191,7 +1310,7 @@ function rProgress() {
   const sessW = weeks.map(w => { let n = 0; for (let i = 0; i < 7; i++) { const d = wkStart(w); d.setDate(d.getDate() + i); if (day(ymd(d)).Attended === 'Yes') n++; } return [w, n]; });
   const logGrid = exKeys.map(k => { const n = EX[k].n; return [n, weeks.map(w => { const a = ymd(wkStart(w)), b = wkStart(w); b.setDate(b.getDate() + 6); const bs = ymd(b); const v = S.sets.filter(r => r.Exercise === n && r.Date >= a && r.Date <= bs).map(r => num(r['Weight (kg)'])).filter(x => x != null); return v.length ? Math.max(...v) : ''; })]; }).filter(r => r[1].some(x => x !== ''));
   const ch = cur && first ? Math.round((cur - first[1]) * 10) / 10 : null;
-  $('#v-progress').innerHTML = `
+  $('#v-progress').innerHTML = `${togetherCard()}
   <div class="card" style="margin-top:6px"><h2 style="font-size:26px;font-weight:900">${ch == null ? 'Weight trend' : ch <= 0 ? `${Math.abs(ch)} kg down since ${fmtD(first[0])}` : `${ch} kg up since ${fmtD(first[0])}`}</h2>
     <svg class="chart" id="wChart" role="img" aria-label="Weight chart"></svg>
     <div class="stats"><div><span class="mute small">Start</span><b>${first ? first[1] : '–'}</b></div><div><span class="mute small">7-day avg</span><b data-count="${cur || 0}">${cur ?? '–'}</b></div><div><span class="mute small">Weigh-ins</span><b>${wts.length}</b></div></div>
@@ -1253,7 +1372,7 @@ function rPlan() {
   <div class="card" style="margin-top:6px"><div class="me"><div class="av">${esc((me.name || me.email || '?')[0].toUpperCase())}</div><div class="grow"><b>${esc(me.name || me.email)}</b> ${me.role ? `<span class="badge">${esc(me.role)}</span>` : ''}<div class="mute small">${esc(me.email)}</div></div><button class="btn sm" data-act="signout">Sign out</button></div></div>
   <div class="card"><div class="row"><h3 class="grow">My profile</h3><button class="btn sm" data-act="editProfile">Edit</button></div>
     <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Start', S.settings['Start weight (kg)'] ? S.settings['Start weight (kg)'] + ' kg' : '–'], ['Goal', S.settings['Goal weight (kg)'] ? S.settings['Goal weight (kg)'] + ' kg' : (S.settings.Goal || '–')], ['Height', S.settings['Height (cm)'] ? S.settings['Height (cm)'] + ' cm' : '–'], ['Plan start', S.settings['Plan start date'] ? fmtD(S.settings['Plan start date']).slice(4) : '–'], ['Diet', S.settings.Diet || (diet === 'veg' ? 'Veg' : 'Non-veg')], ['Calories', kcalTarget() + ' kcal']].map(([k, v]) => `<div><span class="mute small">${k}</span><b style="font-size:16px">${esc(v)}</b></div>`).join('')}</div></div>
-  ${window.SaiAnim ? `<div class="card"><div class="row"><div class="grow"><h3>Exercise demos</h3><div class="mute small">${SaiAnim.list().length} animated exercises with form tips, muscles and common mistakes</div></div><button class="btn sm" data-act="demos">Open</button></div></div>` : ''}
+  ${window.SaiAnim && SaiAnim.list ? `<div class="card"><div class="row"><div class="grow"><h3>Exercise demos</h3><div class="mute small">${SaiAnim.list().length} animated exercises with form tips, muscles and common mistakes</div></div><button class="btn sm" data-act="demos">Open</button></div></div>` : ''}
   <div class="card"><h3>Appearance</h3><div class="mute small">Accent colour, and light, dark or follow your phone</div><div class="accpick">${[['indigo','Indigo','#6366f1,#8b5cf6'],['sunset','Sunset','#ff8a3d,#ff4d6d,#b53cff'],['ocean','Ocean','#38bdf8,#3b82f6'],['rose','Rose','#fb7185,#e11d48,#a21caf']].map(([a, l, c]) => `<button data-accent-set="${a}" class="${(document.documentElement.dataset.accent || 'indigo') === a ? 'on' : ''}"><i style="background:linear-gradient(135deg,${c})"></i>${l}</button>`).join('')}</div><div class="themepick">${[['auto','Auto','tp-a'],['light','Light','tp-l'],['dark','Dark','tp-d']].map(([m, l, c]) => `<button data-theme-set="${m}" class="${(window.SaiTheme ? SaiTheme.get() : 'auto') === m ? 'on' : ''}"><span class="sw2 ${c}"><i></i><i></i></span>${l}</button>`).join('')}</div></div>
   ${owner ? `<div class="card"><div class="row"><div class="grow"><h3>People & access</h3><div class="mute small">Add people, each with their own tracker sheet</div></div><button class="btn pri sm" data-act="openPeople">Manage</button></div></div>` : ''}
   <div class="card"><h2 style="font-size:24px;font-weight:900">Your week</h2><p class="mute small">6-day Push / Pull / Legs. Days can move – finish all 6 each week. Suggested 6:30 PM, 75–90 min.</p>
@@ -1273,6 +1392,7 @@ function rPlan() {
 }
 async function loadPeople() { try { people = await gs('listUsers'); if ($('#sheet').classList.contains('on') && $('#peopleList')) renderPeople(); } catch (e) { toast(e.message); } }
 function openDemos() {
+  if (!window.SaiAnim || !SaiAnim.list) { toast('Updating the app – reloading'); return setTimeout(() => location.reload(), 600); }
   const keys = SaiAnim.list();
   openSheet(`<h2 style="font-size:22px">Exercise demos</h2><p class="mute small" style="margin:4px 0 12px">Tap one for the full player: slow motion, step-by-step, side / 45° / front, muscles and common mistakes.</p>
     <div class="demogrid">${keys.map((k, i) => `<button class="dg" data-demo="${k}">${SaiAnim.html(k, { offset: i * 400 })}<span>${esc(SaiAnim.name(k))}</span></button>`).join('')}</div>`);
@@ -1280,6 +1400,7 @@ function openDemos() {
 }
 function openDemo(k) {
   const e = EX[k];
+  if (!window.SaiAnim || !SaiAnim.name) return openDemos();
   openSheet(`<div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="demos" aria-label="Back to all demos">‹ All</button><h2 class="grow" style="font-size:20px;margin-left:6px">${esc(SaiAnim.name(k))}</h2></div>${SaiAnim.html(k, { big: 1 })}${e && e.s ? `<ol class="small" style="margin:10px 0 0 18px">${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}`);
   SaiAnim.mount($('#sheetPan'));
 }
@@ -1328,7 +1449,9 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.closest('#authForm')) return;
   const d = b.dataset, keep = () => { const y = scrollY; rTrain(); scrollTo(0, y); window.SaiAnim && SaiAnim.mount(); };
   if (d.go) return go(d.go);
-  if (d.export) { $('#sheet').classList.remove('on'); haptic(10); return exportDay(d.export); }
+  if (d.export) { $('#sheet').classList.remove('on'); haptic(10); return exportDay(d.export, d.partner); }
+  if (d.partner) return openPartner(d.partner);
+  if (d.cheer) return sendCheer(b);
   if (d.report) return openReportSheet(d.report, false);
   if (d.demo) return openDemo(d.demo);
   if (d.water) { const t = today(); const v = Math.max(0, Math.round(((num(day(t)['Water (L)']) || 0) + Number(d.water)) * 100) / 100); patchDay(t, { 'Water (L)': v }); haptic(10); return rToday(); }
@@ -1380,6 +1503,9 @@ document.addEventListener('click', async e => {
   if (a === 'saveCI') return saveCI();
   if (a === 'closeSheet') { $('#sheet').classList.remove('on'); return; }
   if (a === 'demos') return openDemos();
+  if (a === 'sharing') return openSharing();
+  if (a === 'saveSharing') return saveSharing(b);
+  if (a === 'cheersSeen') { const l = S.cheers || []; if (l.length) LS.set('cheersSeen', String(l[l.length - 1].At)); return rToday(); }
   if (a === 'sendReport') return sendReport(b);
   if (a === 'copyRep') return copyText($('#rep').textContent);
   if (a === 'copyInvite') return copyText($('#inviteTxt').textContent);

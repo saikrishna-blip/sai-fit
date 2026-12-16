@@ -243,3 +243,67 @@ function saveReport_(u, date, pdfDataUrl, opts) {
   }
   return out;
 }
+
+/* ---------- Together: opt-in sharing between people in the app ---------- */
+// Each person chooses who can follow them ("Share with" = comma-separated emails) and whether weight / photos are included.
+['Share with', 'Share weight', 'Share photos'].forEach(k => { if (PROFILE_KEYS.indexOf(k) < 0) PROFILE_KEYS.push(k); });
+const CHEER_HEADERS = ['At', 'Date', 'From', 'From name', 'Emoji', 'Note'];
+const PRIVATE_DAY = /weight|photo|scale|food log|body fat|\(cm\)/i;
+
+API.listPeople = u => users_().filter(r => r.Active === 'Yes' && r.Email.toLowerCase() !== u.Email.toLowerCase()).map(r => ({ email: r.Email.toLowerCase(), name: r.Name || r.Email }));
+API.getPartners = u => partners_(u);
+API.cheer = (u, toEmail, emoji, date, note) => locked_(() => cheer_(u, toEmail, emoji, date, note));
+API.getPartnerPhoto = (u, email, url) => partnerPhoto_(u, email, url);
+const _init2 = init2_;
+API.getInit = (u, planVersion) => { const o = _init2(u, planVersion); try { o.cheers = cheersFor_(u, 14); o.partners = partners_(u); } catch (e) { o.partnersError = String(e && e.message || e); } return o; };
+
+function shareList_(s) { return String(s['Share with'] || '').toLowerCase().split(/[,;\s]+/).filter(Boolean); }
+function sharesWith_(owner, viewerEmail) { return shareList_(settingsFor_(owner)).indexOf(String(viewerEmail).toLowerCase()) >= 0; }
+function userByEmail_(email) { email = String(email || '').toLowerCase(); return users_().find(r => r.Email.toLowerCase() === email && r.Active === 'Yes'); }
+
+function partners_(u) {
+  const me = u.Email.toLowerCase();
+  return users_().filter(r => r.Active === 'Yes' && r.Email.toLowerCase() !== me).map(r => {
+    const s = settingsFor_(r);
+    if (shareList_(s).indexOf(me) < 0) return null;
+    const ss = ssFor_(r), own = r.Role === 'Owner', mine = x => !x.User || !own;
+    const showW = s['Share weight'] === 'Yes', showP = s['Share photos'] === 'Yes';
+    const cut = Utilities.formatDate(new Date(Date.now() - 42 * 864e5), TZ, 'yyyy-MM-dd');
+    const days = rows_(sheet_(ss, 'Daily Log', DAY_HEADERS)).filter(mine).filter(d => d.Date >= cut).map(d => {
+      const o = clean_(d);
+      Object.keys(o).forEach(k => { if (PRIVATE_DAY.test(k) && !((showW && /weight|scale/i.test(k) && !/photo/i.test(k)) || (showP && /photo/i.test(k)))) delete o[k]; });
+      return o;
+    });
+    const sets = rows_(sheet_(ss, 'Workout Log', WL_HEADERS)).filter(mine).filter(x => x.Date >= cut).map(clean_);
+    const pubS = {};
+    ['Name', 'Plan start date', 'Diet', 'Daily calorie target', 'Goal'].forEach(k => { if (s[k]) pubS[k] = s[k]; });
+    if (showW) ['Start weight (kg)', 'Goal weight (kg)'].forEach(k => { if (s[k]) pubS[k] = s[k]; });
+    return { email: r.Email.toLowerCase(), name: s.Name || r.Name || r.Email, settings: pubS, days: days, sets: sets, shareWeight: showW, sharePhotos: showP, iShare: sharesWith_(u, r.Email) };
+  }).filter(Boolean);
+}
+
+function cheerSheet_(u) { return sheet_(ssFor_(u), 'Cheers', CHEER_HEADERS); }
+function cheersFor_(u, daysBack) {
+  const cut = Utilities.formatDate(new Date(Date.now() - (daysBack || 14) * 864e5), TZ, 'yyyy-MM-dd');
+  return rows_(cheerSheet_(u), 'At').filter(r => String(r.At) >= cut).map(clean_).slice(-40);
+}
+function cheer_(u, toEmail, emoji, date, note) {
+  const to = userByEmail_(toEmail);
+  if (!to) throw new Error('No such person');
+  // you can cheer someone who shares with you, or someone you share with
+  if (!sharesWith_(to, u.Email) && !sharesWith_(u, to.Email)) throw new Error('You can only cheer people you share progress with');
+  const allowed = ['👏', '🔥', '💪', '⭐', '❤️', '🙌'];
+  emoji = allowed.indexOf(emoji) >= 0 ? emoji : '👏';
+  const cache = CacheService.getScriptCache(), ck = 'cheer:' + hash_(u.Email + '>' + to.Email + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd')).slice(0, 30);
+  const n = Number(cache.get(ck) || 0); if (n >= 20) throw new Error('That\'s a lot of cheers for today!');
+  const sh = cheerSheet_(to), h = headers_(sh);
+  const vals = { 'At': now_(), 'Date': /^\d{4}-\d{2}-\d{2}$/.test(String(date)) ? date : '', 'From': u.Email.toLowerCase(), 'From name': settingsFor_(u).Name || u.Name || u.Email, 'Emoji': emoji, 'Note': safe_(note, 80) };
+  sh.getRange(sh.getLastRow() + 1, 1, 1, h.length).setNumberFormat('@').setValues([h.map(k => vals[k] !== undefined ? vals[k] : '')]);
+  cache.put(ck, String(n + 1), 21600);
+  return { ok: true, at: vals.At };
+}
+function partnerPhoto_(u, email, url) {
+  const to = userByEmail_(email);
+  if (!to || !sharesWith_(to, u.Email) || settingsFor_(to)['Share photos'] !== 'Yes') throw new Error('Photos are not shared');
+  return getPhoto_(to, url);
+}
