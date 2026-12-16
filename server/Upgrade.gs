@@ -188,3 +188,58 @@ function installBackup() {
   ScriptApp.newTrigger('backupAll').timeBased().everyDays(1).atHour(2).inTimezone(TZ).create();
   return backupAll();
 }
+
+/* ---------- day-end report: save PDF to Drive and/or email it ---------- */
+['Report folder', 'Report email'].forEach(k => { if (PROFILE_KEYS.indexOf(k) < 0) PROFILE_KEYS.push(k); });
+API.saveReport = (u, date, pdfDataUrl, opts) => once_(u, 'saveReport', [date, String(pdfDataUrl || '').length, String(pdfDataUrl || '').slice(-64), opts], () => saveReport_(u, date, pdfDataUrl, opts || {}));
+
+function saveReport_(u, date, pdfDataUrl, opts) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date))) throw new Error('Bad date');
+  const m = String(pdfDataUrl || '').match(/^data:application\/pdf;(?:filename=[^;]*;)?base64,(.+)$/);
+  if (!m) throw new Error('Report must be a PDF');
+  if (m[1].length > 12000000) throw new Error('Report is too large');
+  const name = 'Sai Fit day report ' + date + '.pdf';
+  const blob = Utilities.newBlob(Utilities.base64Decode(m[1]), 'application/pdf', name);
+  const s = settingsFor_(u), out = {}, remember = {};
+
+  if (opts.save) {
+    const fname = String(opts.folder || s['Report folder'] || 'Sai Fit Reports').replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 80) || 'Sai Fit Reports';
+    // owner: folder in your own Drive; members: their own folder inside "Sai Fit Users"
+    const folder = u.Role === 'Owner' ? folder_(fname) : folder_(fname + ' – ' + (u.Name || u.Email), folder_(USERS_FOLDER));
+    const old = folder.getFilesByName(name);
+    while (old.hasNext()) old.next().setTrashed(true); // a re-export replaces that day's file (old one stays in Trash 30 days)
+    const file = folder.createFile(blob);
+    out.url = file.getUrl(); out.folder = folder.getName(); out.folderUrl = folder.getUrl();
+    remember['Report folder'] = fname;
+  }
+  if (opts.email) {
+    const to = String(opts.email || '').trim().toLowerCase();
+    if (!/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(to)) throw new Error('Enter a valid email address');
+    // at most 10 report emails per person per day
+    const cache = CacheService.getScriptCache(), ck = 'mail:' + hash_(u.Email + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd')).slice(0, 30);
+    const n = Number(cache.get(ck) || 0);
+    if (n >= 10) throw new Error('Daily email limit reached – try again tomorrow');
+    if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Google email quota used up for today');
+    const who = s.Name || u.Name || 'Sai Fit';
+    MailApp.sendEmail({
+      to: to, name: 'Sai Fit',
+      subject: 'Sai Fit day report – ' + Utilities.formatDate(new Date(date + 'T00:00:00'), TZ, 'EEE d MMM yyyy'),
+      htmlBody: '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">Hi ' + who.replace(/[<>&]/g, '') + ',<br><br>Your day-end report for <b>' + date + '</b> is attached.' +
+        (out.url ? '<br>A copy is saved in Google Drive: <a href="' + out.url + '">' + name + '</a>' : '') + '<br><br>– Sai Fit</div>',
+      attachments: [blob]
+    });
+    cache.put(ck, String(n + 1), 21600);
+    out.emailed = to;
+    remember['Report email'] = to;
+  }
+  if (Object.keys(remember).length) {
+    const st = sheet_(ssFor_(u), 'Settings', ['Setting', 'Value']);
+    const have = st.getLastRow() > 1 ? st.getRange(2, 1, st.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
+    Object.keys(remember).forEach(k => {
+      const i = have.indexOf(k);
+      if (i >= 0) st.getRange(i + 2, 2).setNumberFormat('@').setValue(remember[k]);
+      else { st.getRange(st.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[k, remember[k]]]); have.push(k); }
+    });
+  }
+  return out;
+}

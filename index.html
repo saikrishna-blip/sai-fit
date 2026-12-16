@@ -514,6 +514,7 @@ html[data-accent=rose]{--g1:#fb7185;--g2:#e11d48;--g3:#a21caf;--g1r:251,113,133;
 html[data-theme=dark]{--acc:var(--g2);--acc2:color-mix(in srgb,var(--g1) 75%,#fff)}
 html[data-theme=light]{--acc:var(--g2);--acc2:color-mix(in srgb,var(--g2) 80%,#000)}
 html[data-theme=dark]{--bg:#050507;--cardS:#121318;--card:rgba(18,19,25,.82)}
+.rp .rprow{display:flex;gap:12px;align-items:center;margin:14px 0 8px;cursor:pointer}.rp .rprow input{width:22px;height:22px;accent-color:var(--g2);flex:none}.rp .rprow b{display:block;font-size:15.5px}.rp .rprow small{display:block;color:var(--mute);font-size:12.5px}
 .accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
 .accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
@@ -934,7 +935,7 @@ function rCheckin() {
   $('#v-checkin').innerHTML = `
   <div class="card" style="margin-top:6px"><div class="row"><div class="grow"><h2 style="font-size:28px;font-weight:900">Day-end check-in</h2><div class="mute small">Week ${wk} · saves to your sheet</div></div>
     <input type="date" class="f" style="width:auto" id="ciDate" value="${ciDate}" max="${today()}" aria-label="Date"></div>
-    <button class="btn sm block" style="margin-top:12px" data-export="${ciDate}">📄 Export this day as PDF</button></div>
+    <button class="btn sm block" style="margin-top:12px" data-report="${ciDate}">📄 Day report – save, email or print</button></div>
   <div class="card"><h3>Weight</h3>
     <div class="two"><div><label class="l" for="scale">Scale reading (kg)</label><input class="f" id="scale" inputmode="decimal" value="${esc(ci.scale)}" placeholder="${latestWeight() || '80.0'}" data-ci="scale"></div>
     <div><label class="l" for="wtime">Time</label><input class="f" id="wtime" type="time" value="${esc(ci.wtime)}" data-ci="wtime"></div></div>
@@ -973,7 +974,7 @@ function saveCI() {
   toast('Day saved');
   const sd = ciDate;
   go('today');
-  openSheet(`<h2 style="font-size:24px">Day saved ✓</h2><p class="mute" style="margin:6px 0 16px">Export a 2-page PDF of ${esc(fmtD(sd))}: day status, workout, meals and your photos.</p><button class="btn pri block" style="min-height:54px;font-size:17px" data-export="${sd}">📄 Export day report (PDF)</button><button class="btn block" style="margin-top:10px" data-act="closeSheet">Not now</button>`);
+  openReportSheet(sd, true);
 }
 
 /* ---------- DAY REPORT (PDF) ---------- */
@@ -1076,6 +1077,99 @@ async function exportDay(date) {
     Promise.race([Promise.all([w.document.fonts ? w.document.fonts.ready : 0, ...imgs]), new Promise(r => setTimeout(r, 4000))]).then(() => setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 300));
   };
   if (w.document.readyState === 'complete') go(); else w.addEventListener('load', go);
+}
+
+/* ---------- day report: save to Drive / email (needs server v2) ---------- */
+function loadScript(src) {
+  return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the PDF tools – check your internet')); document.head.appendChild(s); });
+}
+async function buildReportHtml(date) {
+  const D = reportData(date), r = day(date);
+  if (S.server >= 2 && navigator.onLine) {
+    await Promise.all(D.photos.map(async (p, i) => {
+      if (p.src && p.src.startsWith('data:')) return;
+      const slot = i === 0 ? 'Weight' : i === 1 ? 'Gym' : 'Meal ' + (i - 1), url = r[slot === 'Weight' ? 'Weight photo' : slot + ' photo'];
+      p.src = ''; if (!url) return;
+      try { const x = await gs('getPhoto', url); if (x && x.data) { p.src = x.data; cachePhoto(date, slot, x.data); } } catch (e) {}
+    }));
+  }
+  const cs = getComputedStyle(document.documentElement), g = v => cs.getPropertyValue(v).trim();
+  const swap = [['#ff8a3d', g('--g1')], ['#ffb36b', g('--g1')], ['#ff4d6d', g('--g2')], ['#ff6f91', g('--g2')], ['#b53cff', g('--g3')], ['#c77dff', g('--g3')], ['255,77,109', g('--g2r')], ['124,92,255', g('--g3r')], ['255,170,90', g('--g1r')]];
+  const fonts = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');";
+  let html = SaiReport.html(D, fonts);
+  swap.forEach(([a, b]) => { if (b) html = html.split(a).join(b); });
+  return { D, html };
+}
+async function buildReportPdf(date, step) {
+  step('Making the PDF…');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const { html } = await buildReportHtml(date);
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none';
+  document.body.appendChild(f);
+  try {
+    const d = f.contentDocument;
+    // gradient text does not survive the canvas step: use solid colours in the PDF
+    d.open(); d.write(html.replace('</head>', '<style>.hero h1,.brand b,.big b,.ring .c b{background:none!important;-webkit-text-fill-color:currentColor!important}.hero h1{color:#fff!important}.brand b{color:#fff!important}.big b{color:#fff!important}</style></head>')); d.close();
+    await new Promise(r => f.contentWindow.document.readyState === 'complete' ? r() : f.onload = r);
+    await Promise.race([Promise.all([d.fonts ? d.fonts.ready : 0, ...[...d.querySelectorAll('.im[style*="background-image"]')].map(el => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = el.style.backgroundImage.slice(5, -2); }))]), new Promise(r => setTimeout(r, 5000))]);
+    const { jsPDF } = window.jspdf, pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
+    const pages = [...d.querySelectorAll('.page')];
+    for (let i = 0; i < pages.length; i++) {
+      step(`Making the PDF… page ${i + 1} of ${pages.length}`);
+      const c = await html2canvas(pages[i], { scale: 2, backgroundColor: '#f4f5f9', useCORS: true, logging: false, windowWidth: 794 });
+      if (i) pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg', 0.86), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    }
+    return pdf.output('datauristring');
+  } finally { f.remove(); }
+}
+function reportPrefs() {
+  const p = LS.get('reportPrefs', {});
+  return { save: p.save !== false, folder: p.folder || S.settings['Report folder'] || 'Sai Fit Reports', email: p.email || S.settings['Report email'] || '', mail: p.mail !== false };
+}
+function openReportSheet(date, justSaved) {
+  const p = reportPrefs(), v2 = S.server >= 2;
+  openSheet(`<h2 style="font-size:24px">${justSaved ? 'Day saved ✓' : 'Day report'}</h2>
+    <p class="mute" style="margin:6px 0 14px">${esc(fmtD(date))} · 2-page PDF with day status, workout, meals and photos.</p>
+    ${v2 ? `<div class="rp">
+      <label class="rprow"><input type="checkbox" id="rpSave" ${p.save ? 'checked' : ''}><span><b>Save to Google Drive</b><small>Folder (created if it doesn't exist)</small></span></label>
+      <input class="f" id="rpFolder" value="${esc(p.folder)}" maxlength="80" aria-label="Drive folder name">
+      <label class="rprow"><input type="checkbox" id="rpMail" ${p.mail && p.email ? 'checked' : ''}><span><b>Email the PDF</b><small>To your personal email</small></span></label>
+      <input class="f" id="rpEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(p.email)}" aria-label="Email address">
+      <div id="rpMsg" class="mute small" role="status" style="min-height:20px;margin:10px 2px 0"></div>
+      <button class="btn pri block" style="min-height:54px;font-size:17px;margin-top:6px" data-act="sendReport" data-date="${date}">Save & send report</button>
+    </div>` : `<p class="small mute" style="margin-bottom:12px">Saving to Drive and email switch on after the server upgrade (Upgrade.gs) is installed.</p>`}
+    <button class="btn block" style="margin-top:10px" data-export="${date}">📄 Just view / print PDF</button>
+    <button class="btn block" style="margin-top:10px" data-act="closeSheet">Not now</button>`);
+}
+async function sendReport(btn) {
+  if (btn.disabled) return;
+  const date = btn.dataset.date, save = $('#rpSave').checked, mail = $('#rpMail').checked;
+  const folder = $('#rpFolder').value.trim() || 'Sai Fit Reports', email = $('#rpEmail').value.trim();
+  const msg = t => { const m = $('#rpMsg'); if (m) m.textContent = t; };
+  if (!save && !mail) return msg('Tick Save to Drive, Email, or both.');
+  if (mail && !/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(email)) { $('#rpEmail').focus(); return msg('Enter a valid email address.'); }
+  if (!navigator.onLine) return msg('You are offline – connect to the internet and try again.');
+  LS.set('reportPrefs', { save, folder, email, mail });
+  btn.disabled = true; const label = btn.textContent;
+  try {
+    const pdf = await buildReportPdf(date, t => { msg(t); btn.textContent = 'Working…'; });
+    msg(save && mail ? 'Saving to Drive and sending the email…' : save ? 'Saving to Drive…' : 'Sending the email…');
+    const r = await gs('saveReport', date, pdf, { save, folder, email: mail ? email : '' });
+    if (save) S.settings['Report folder'] = folder; if (mail) S.settings['Report email'] = email; saveCache();
+    haptic([20, 40, 20]);
+    openSheet(`<h2 style="font-size:24px">Report done ✓</h2><div class="card" style="margin-top:12px">
+      ${r.url ? `<div class="row"><div class="grow"><b>Saved to Drive</b><div class="mute small">Folder: ${esc(r.folder || folder)}</div></div><a class="btn sm" href="${safeUrl(r.url)}" target="_blank" rel="noopener">Open</a></div>` : ''}
+      ${r.emailed ? `<div class="row" style="margin-top:12px"><div class="grow"><b>Emailed</b><div class="mute small">${esc(r.emailed)}</div></div><span class="badge">Sent</span></div>` : ''}</div>
+      <button class="btn block" style="margin-top:14px" data-act="closeSheet">Done</button>`);
+    toast(r.emailed && r.url ? 'Report saved and emailed' : r.url ? 'Report saved to Drive' : 'Report emailed');
+  } catch (e) {
+    msg('Could not finish: ' + (e.message || e) + '. Tap to try again.');
+    btn.disabled = false; btn.textContent = label;
+  }
 }
 
 /* ---------- PROGRESS ---------- */
@@ -1222,6 +1316,7 @@ document.addEventListener('click', async e => {
   const d = b.dataset, keep = () => { const y = scrollY; rTrain(); scrollTo(0, y); window.SaiAnim && SaiAnim.mount(); };
   if (d.go) return go(d.go);
   if (d.export) { $('#sheet').classList.remove('on'); haptic(10); return exportDay(d.export); }
+  if (d.report) return openReportSheet(d.report, false);
   if (d.water) { const t = today(); const v = Math.max(0, Math.round(((num(day(t)['Water (L)']) || 0) + Number(d.water)) * 100) / 100); patchDay(t, { 'Water (L)': v }); haptic(10); return rToday(); }
   if (d.day) { const s = sess(); if (sessTouched(s) && !s.saved && s.dk !== d.day && !b.dataset.sure) { b.dataset.sure = 1; return toast('Sets logged – tap again to switch day'); } SESS = newSess(d.day); SESS.start = s.start; saveSess(); return rTrain(); }
   if (d.rest) { restDefault = Number(d.rest); LS.set('rest', restDefault); return rTrain(); }
@@ -1270,6 +1365,7 @@ document.addEventListener('click', async e => {
   if (a === 'discard') { SESS = null; LS.del(sKey()); return rTrain(); }
   if (a === 'saveCI') return saveCI();
   if (a === 'closeSheet') { $('#sheet').classList.remove('on'); return; }
+  if (a === 'sendReport') return sendReport(b);
   if (a === 'copyRep') return copyText($('#rep').textContent);
   if (a === 'copyInvite') return copyText($('#inviteTxt').textContent);
   if (a === 'closeSheet') return $('#sheet').classList.remove('on');
