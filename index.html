@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#06070b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Sai Fit</title>
+<title>Gnana Fit</title>
 <meta name="description" content="Workout player, day-end check-in and progress tracker for a 6-day Push / Pull / Legs plan.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -65,7 +65,7 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
 </style>
 <div id="splash" aria-hidden="true">
   <svg width="110" height="110" viewBox="0 0 110 110"><defs><linearGradient id="LG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs><circle cx="55" cy="55" r="46" fill="none" stroke="url(#LG)" stroke-width="9" stroke-linecap="round" transform="rotate(-90 55 55)"/><rect x="25" y="51" width="60" height="8" rx="4" fill="#fff"/><rect x="31" y="40" width="9" height="30" rx="4" fill="#fff"/><rect x="70" y="40" width="9" height="30" rx="4" fill="#fff"/></svg>
-  <b>Sai<i>Fit</i></b>
+  <b>Gnana<i>Fit</i></b>
 </div>
 
 <!-- ============ SIGN IN ============ -->
@@ -88,7 +88,7 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
   <div class="orb" style="width:260px;height:260px;background:#7c5cff;bottom:40px;left:-120px;animation-delay:-4s"></div>
   <div class="in">
     <svg width="64" height="64" viewBox="0 0 110 110" aria-hidden="true"><defs><linearGradient id="LG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs><circle cx="55" cy="55" r="46" fill="none" stroke="url(#LG2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="230 300" transform="rotate(-90 55 55)"/><rect x="25" y="51" width="60" height="8" rx="4" fill="#fff"/><rect x="31" y="40" width="9" height="30" rx="4" fill="#fff"/><rect x="70" y="40" width="9" height="30" rx="4" fill="#fff"/></svg>
-    <h1>Sai<i>Fit</i></h1>
+    <h1>Gnana<i>Fit</i></h1>
     <p>Your coach's 6-day plan, every set and meal logged to your own Google Sheet.</p>
     <form class="box" id="authForm" autocomplete="on">
       <label class="l" for="aEmail">Email</label>
@@ -130,7 +130,7 @@ label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
 <div id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="app" hidden>
 <header class="top"><div class="in">
-  <div class="logo"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Sai<b>Fit</b></div>
+  <div class="logo"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Gnana<b>Fit</b></div>
   <div class="mute small" id="hdrDate"></div>
   <button class="sync" id="sync" aria-live="polite"><i></i><span>Loading…</span></button>
   <button class="thm" id="thm" aria-label="Switch light or dark mode"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button>
@@ -350,6 +350,8 @@ h1,h2,h3,h4,.logo,.clock,.big,.tile .v,.ring b,.sum b,.stats b,#auth h1,#onb h2,
 .logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo .mk{width:26px;height:26px;border-radius:9px;background:var(--grad);display:grid;place-content:center;box-shadow:var(--glow);animation:mk 6s ease-in-out infinite}
 .logo .mk svg{width:16px;height:16px}
+.logo{white-space:nowrap;flex-shrink:0}.logo b{padding-right:1px}
+#hdrDate{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes mk{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) scale(1.05)}}
 #hdrDate{font-weight:500}
 .sync{background:var(--card);border-color:var(--line);backdrop-filter:blur(8px)}
@@ -553,8 +555,8 @@ table.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}tabl
 .accpick button.on{border-color:var(--g2);box-shadow:0 0 0 3px rgba(var(--g2r),.2)}
 </style>
 <canvas id="fx"></canvas>
-<script src="anim.js?v=12"></script>
-<script src="report.js?v=12"></script>
+<script src="anim.js?v=13"></script>
+<script src="report.js?v=13"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1103,7 +1105,7 @@ async function reportWithPhotos(date, partnerEmail) {
 async function exportDay(date, partnerEmail) {
   if (!window.SaiReport) { toast('Report not loaded yet – try again'); return; }
   const w = window.open('', '_blank');
-  if (!w) { toast('Allow pop-ups for Sai Fit to export the PDF'); return; }
+  if (!w) { toast('Allow pop-ups for Gnana Fit to export the PDF'); return; }
   w.document.write('<!DOCTYPE html><title>Preparing report…</title><body style="margin:0;display:grid;place-content:center;height:100vh;background:#0b0c14;color:#fff;font:600 16px system-ui">Preparing your day report…</body>');
   const D = await reportWithPhotos(date, partnerEmail);
   const fonts = "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');";
@@ -1114,7 +1116,7 @@ async function exportDay(date, partnerEmail) {
     <div id="bar"><span>Day report · ${esc(D.date)}</span><button class="c" onclick="window.close()">Close</button><button class="p" onclick="window.print()">Save as PDF</button></div>`;
   const cs = getComputedStyle(document.documentElement), g = v => cs.getPropertyValue(v).trim();
   const swap = [['#ff8a3d', g('--g1')], ['#ffb36b', g('--g1')], ['#ff4d6d', g('--g2')], ['#ff6f91', g('--g2')], ['#b53cff', g('--g3')], ['#c77dff', g('--g3')], ['255,77,109', g('--g2r')], ['124,92,255', g('--g3r')], ['255,170,90', g('--g1r')]];
-  let html = SaiReport.html(D, fonts).replace('<body>', '<body>' + bar).replace(/<title>[^<]*<\/title>/, `<title>Sai Fit day report ${date}</title>`);
+  let html = SaiReport.html(D, fonts).replace('<body>', '<body>' + bar).replace(/<title>[^<]*<\/title>/, `<title>Gnana Fit day report ${date}</title>`);
   swap.forEach(([a, b]) => { if (b) html = html.split(a).join(b); });
   w.document.open(); w.document.write(html); w.document.close();
   const fit = () => { const z = Math.min(1, (w.innerWidth - 8) / 794); w.document.querySelectorAll('.page').forEach(p => p.style.zoom = z); };
@@ -1949,7 +1951,7 @@ function renderAddPerson() {
   <button class="btn pri block" style="margin-top:16px;min-height:54px" data-act="addPerson">Create tracker & access key</button>`);
 }
 function showKey(email, key, title, sheetUrl) {
-  const msg = `Sai Fit access\nApp: ${APP_URL}\nEmail: ${email}\nKey: ${key}\nOpen the app in Chrome, sign in, answer the setup questions, then ⋮ → Add to Home screen.`;
+  const msg = `Gnana Fit access\nApp: ${APP_URL}\nEmail: ${email}\nKey: ${key}\nOpen the app in Chrome, sign in, answer the setup questions, then ⋮ → Add to Home screen.`;
   openSheet(`<h2 style="font-size:24px;font-weight:900">${esc(title)}</h2><p class="mute small">Send this to ${esc(email)}. The key is shown only now – your sheet keeps just a fingerprint of it.</p><div class="keybox">${esc(key)}</div><pre class="rep" id="inviteTxt">${esc(msg)}</pre><button class="btn pri block" data-act="copyInvite">Copy invite</button>${sheetUrl ? `<a class="btn block" style="margin-top:8px" href="${safeUrl(sheetUrl)}" target="_blank" rel="noopener">Open their tracker sheet</a>` : ''}<button class="btn block" style="margin-top:8px" data-act="openPeople">Done</button>`);
 }
 function copyText(txt) {

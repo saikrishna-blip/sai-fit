@@ -39,7 +39,7 @@
     const mCls = { 'On plan': 'g', 'Partly': 'y', 'Off plan': 'r', 'Skipped': 'k' };
     const mins = (a, b) => { if (!a || !b) return null; const [h1, m1] = a.split(':').map(Number), [h2, m2] = b.split(':').map(Number); return (h2 * 60 + m2) - (h1 * 60 + m1); };
     const gymMin = mins(D.gym.in, D.gym.out);
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sai Fit · Day report · ${esc(D.date)}</title><style>${fontCss || ''}
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Gnana Fit · Day report · ${esc(D.date)}</title><style>${fontCss || ''}
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:210mm;background:#f4f5f9;color:#0f1222;font:9pt/1.4 Inter,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -138,7 +138,7 @@ td.vol{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .foot{position:absolute;left:10mm;right:10mm;bottom:5.5mm;display:flex;justify-content:space-between;font-size:7pt;color:#8a90a8;border-top:1px solid #e3e5ee;padding-top:2mm}
 </style></head><body><div class="page">
 <header class="hero">
-  <div class="brand"><span class="mk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Sai<b>Fit</b><span class="tag">Day-end report</span></div>
+  <div class="brand"><span class="mk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Gnana<b>Fit</b><span class="tag">Day-end report</span></div>
   <div class="hrow"><div class="l">
     <div class="kick">${esc(D.date)} · Week ${esc(D.week)}</div>
     <h1>${esc(D.dayTitle)}</h1>
@@ -192,13 +192,13 @@ td.vol{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
       </div>${D.notes ? `<div class="note">“${esc(D.notes)}”</div>` : ''}</div>
   </section>
 </div>
-<footer class="foot"><span>Sai Fit · ${esc(D.name)} · saved to your Google Sheet</span><span>Generated ${esc(D.generated)} · Page 1 of ${D.photos && D.photos.length ? 2 : 1}</span></footer>
+<footer class="foot"><span>Gnana Fit · ${esc(D.name)} · saved to your Google Sheet</span><span>Generated ${esc(D.generated)} · Page 1 of ${D.photos && D.photos.length ? 2 : 1}</span></footer>
 </div>${D.photos && D.photos.length ? `
 <div class="page">
-<header class="p2h"><div class="brand"><span class="mk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Sai<b>Fit</b></div><div class="d">${esc(D.date)} · ${esc(D.dayTitle)}<br>Page 2 of 2</div></header>
+<header class="p2h"><div class="brand"><span class="mk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg></span>Gnana<b>Fit</b></div><div class="d">${esc(D.date)} · ${esc(D.dayTitle)}<br>Page 2 of 2</div></header>
 <div class="p2t"><h2>Attachments</h2><span class="r">${D.photos.filter(x => x.src).length} of ${D.photos.length} photos · from your check-in</span></div>
 <div class="ph">${D.photos.map(x => `<figure>${x.src ? `<div class="im" style="background-image:url('${x.src}')"><span class="tg">${esc(x.label)}</span>${x.time ? `<span class="tm">${esc(x.time)}</span>` : ''}</div>` : `<div class="im none"><div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>No photo added</div><span class="tg">${esc(x.label)}</span></div>`}<figcaption><div class="grow"><b>${esc(x.title)}</b><span>${esc(x.sub || '')}</span></div>${x.pill ? `<span class="pill ${mCls[x.pill] || 'k'}">${esc(x.pill)}</span>` : ''}</figcaption></figure>`).join('')}</div>
-<footer class="foot"><span>Sai Fit · ${esc(D.name)} · photos stored in your Google Drive</span><span>Page 2 of 2</span></footer>
+<footer class="foot"><span>Gnana Fit · ${esc(D.name)} · photos stored in your Google Drive</span><span>Page 2 of 2</span></footer>
 </div>` : ''}</body></html>`;
   }
   (typeof window !== 'undefined' ? window : globalThis).SaiReport = { html };
