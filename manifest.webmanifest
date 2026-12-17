@@ -1,6 +1,6 @@
 {
-  "name": "Sai Fit",
-  "short_name": "Sai Fit",
+  "name": "Gnana Fit",
+  "short_name": "Gnana Fit",
   "description": "Workout player, day-end check-in and progress for the 6-day Push / Pull / Legs plan.",
   "start_url": "./",
   "scope": "./",

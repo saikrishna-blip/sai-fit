@@ -1,4 +1,4 @@
-# Sai Fit
+# Gnana Fit (formerly Sai Fit)
 
 A phone-first workout and diet tracker for a 6-day Push / Pull / Legs plan.
 
