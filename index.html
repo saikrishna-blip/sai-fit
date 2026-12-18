@@ -549,14 +549,34 @@ table.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}tabl
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;grid-auto-flow:row}.heat .hd{font-size:10px;color:var(--mute);text-align:center}.heat i{aspect-ratio:1;border-radius:5px;background:var(--card2);position:relative}.heat i.l1{background:rgba(var(--g2r),.25)}.heat i.l2{background:rgba(var(--g2r),.45)}.heat i.l3{background:rgba(var(--g2r),.7)}.heat i.l4{background:var(--g2)}.heat i.f{opacity:.3}.heat i.w::after{content:"";position:absolute;inset:38%;border-radius:50%;background:#fff;opacity:.9}
 .hleg{display:flex;gap:4px;align-items:center;margin-top:6px}.hleg i{width:12px;height:12px;border-radius:3px;display:inline-block}.hleg i.l1{background:rgba(var(--g2r),.25)}.hleg i.l2{background:rgba(var(--g2r),.45)}.hleg i.l3{background:rgba(var(--g2r),.7)}.hleg i.l4{background:var(--g2)}
 .pbars.vb{height:80px}
+.dd h3{margin:0}.ddtop{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.ddnext{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit}
+.ddnext b{font-size:16px}.ddnext.late{border-color:#e0a030;background:color-mix(in srgb,#e0a030 12%,var(--card2))}.ddnext.done{border-color:#2f9e6b}
+.ddhist{display:flex;gap:5px;align-items:flex-end;height:44px;margin-top:10px}.ddhist i{flex:1;height:100%;display:flex;align-items:flex-end;border-radius:5px;background:var(--card2);overflow:hidden}
+.ddhist em{display:block;width:100%;border-radius:5px;background:linear-gradient(180deg,var(--g2),var(--g1));opacity:.55}.ddhist i.t em{opacity:1}
+.ddlist{display:grid;gap:6px;margin-top:14px}.ddi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;min-height:52px}
+.ddic{font-size:20px;width:26px;text-align:center;flex:none}.ddi b{font-size:14px;font-weight:600}.ddi .small{white-space:nowrap}
+.ddbar{display:block;height:6px;border-radius:4px;background:var(--card2);margin-top:6px;overflow:hidden}.ddbar i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .6s}
+.ddst{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap;flex:none;background:var(--card2);color:var(--mute)}
+.ddi.done .ddst{background:color-mix(in srgb,#2f9e6b 18%,transparent);color:#2f9e6b}.ddi.done .ddbar i{background:#2f9e6b}
+.ddi.part .ddst{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.ddi.late .ddst{background:color-mix(in srgb,#e0a030 20%,transparent);color:#c07f10}.ddi.late .ddbar i{background:#e0a030}
+.mmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.mmc{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;text-align:left;width:100%}
+.mmc b{font-size:16px}.mmc .grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mmnext b{white-space:nowrap}.mmchips{display:flex;flex-wrap:wrap;gap:5px}
+.mmchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px}.mmch{position:relative;height:32px;border-radius:10px;display:grid;place-content:center;font-size:16px;background:var(--card);border:1.5px solid var(--line);overflow:hidden}
+.mmch i{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}
+.mmch.done{border-color:#2f9e6b;background:color-mix(in srgb,#2f9e6b 16%,var(--card))}.mmch.done i{background:#2f9e6b}
+.mmch.late{border-color:#e0a030;background:color-mix(in srgb,#e0a030 14%,var(--card))}.mmch.late i{background:#e0a030}
+.mmch.todo{opacity:.55}.mmnext{color:var(--mute)}.mmnext b{color:var(--ink)}
 .accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
 .accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
 .accpick button.on{border-color:var(--g2);box-shadow:0 0 0 3px rgba(var(--g2r),.2)}
 </style>
 <canvas id="fx"></canvas>
-<script src="anim.js?v=14"></script>
-<script src="report.js?v=14"></script>
+<script src="anim.js?v=15"></script>
+<script src="report.js?v=15"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -840,10 +860,7 @@ function rToday() {
     <div class="sub" style="max-width:56%">${D ? esc(D.m) + ' + 30 min cardio' : 'Walk for your steps. Coach call Sunday 12:00 PM.'}</div>
     <div class="go">${D ? `<button class="btn pri" data-go="train">${s ? 'Continue workout' : r.Attended === 'Yes' ? 'Workout logged ✓' : 'Start workout'}</button>` : `<button class="btn pri" data-go="checkin">Log the day</button>`}</div>
   </div>
-  <div class="card ringrow">
-    <div class="ring"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="12"/><circle class="arc" cx="60" cy="60" r="51" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - sc.pct / 100)}"/><defs><linearGradient id="rg"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs></svg><b><span><span data-count="${sc.pct}">${sc.pct}</span>%</span><small>today</small></b></div>
-    <div class="checks">${sc.items.map(x => `<div class="${x[1] ? 'y' : ''}"><i>${x[1] ? '✓' : ''}</i>${esc(x[0])}</div>`).join('')}</div>
-  </div>
+  ${dayDash(t, dk)}
   <div class="card"><div class="row" style="margin-bottom:10px"><h3 class="grow">This week</h3><span class="mute small">${sessions}/6 sessions</span></div><div class="week">${strip}</div></div>
   <div class="tiles">
     <div class="tile"><div class="k">Water</div><div class="v">${water}<small> / ${wt} L</small></div><div class="bar"><i style="width:${Math.min(100, water / wt * 100)}%"></i></div>
@@ -1793,8 +1810,9 @@ function analyticsCard() {
   const _rToday = rToday;
   rToday = function () {
     _rToday();
-    const hero = $('#v-today .hero');
-    if (hero) hero.insertAdjacentHTML('afterend', statsCard() + insightsCard(true));
+    const anchor = $('#v-today .dd') || $('#v-today .hero');
+    if (anchor) anchor.insertAdjacentHTML('afterend', membersCard() + statsCard() + insightsCard(true));
+    refreshPartners();
   };
   const _rProgress = rProgress;
   rProgress = function () {
@@ -1817,6 +1835,114 @@ function analyticsCard() {
   const _rTrain = rTrain;
   rTrain = function () { _rTrain(); try { decorateTrain(); } catch (e) { console.error(e); } };
 }
+
+/* ---------- DAY DASHBOARD ---------- */
+// Live status of today: each item shows how far along it is, not just done / not done.
+function dayParts(d, dk) {
+  const r = day(d), wk = weekOf(d), rest = dk === 'rest';
+  const s = SESS && SESS.date === d ? SESS : null;
+  const hr = d === today() ? new Date().getHours() : 24;
+  const clamp = x => Math.max(0, Math.min(1, x || 0));
+  const P = [];
+  const wt = num(r['Actual weight (kg)']);
+  P.push({ id: 'weigh', ic: '⚖️', n: 'Weigh-in', v: wt ? wt + ' kg' : 'Not logged', f: wt ? 1 : 0, due: 10, go: 'checkin' });
+  if (!rest) {
+    const mob = r['Mobility done'] === 'Yes' || !!(s && s.mob);
+    P.push({ id: 'mob', ic: '🧘', n: 'Mobility', v: mob ? 'Done' : '5–8 min', f: mob ? 1 : 0, due: 21, go: 'train' });
+    let tot = 0, ok = 0;
+    if (s && s.log) Object.values(s.log).forEach(a => (a || []).forEach(x => { tot++; if (x.ok) ok++; }));
+    const done = r.Attended === 'Yes';
+    const f = done ? 1 : tot ? ok / tot : 0;
+    P.push({ id: 'work', ic: '🏋️', n: 'Workout', v: done ? 'Saved ✓' : tot ? `${ok}/${tot} sets` : 'Not started', f, due: 21, go: 'train' });
+    const cm = num(r['Cardio (min)']) || (s ? (num(s.cardioMin) || (s.cardioDone ? 30 : 0)) : 0);
+    P.push({ id: 'cardio', ic: '🚴', n: 'Cardio', v: `${cm || 0}/30 min`, f: cm / 30, due: 21, go: 'train' });
+  }
+  const meals = [1,2,3,4].filter(i => r[`Meal ${i} note`] || r[`Meal ${i} time`] || r[`Meal ${i} photo`]).length;
+  P.push({ id: 'meals', ic: '🍽️', n: 'Meals logged', v: `${meals}/4`, f: meals / 4, due: 22, go: 'checkin' });
+  const prot = num(r['Protein (g)']), pt = proteinTarget();
+  if (prot) P.push({ id: 'prot', ic: '🥚', n: 'Protein', v: `${Math.round(prot)}/${pt} g`, f: prot / pt, due: 22, go: 'checkin' });
+  const w = num(r['Water (L)']) || 0, wtg = waterTarget();
+  P.push({ id: 'water', ic: '💧', n: 'Water', v: `${w}/${wtg} L`, f: w / wtg, due: 22, go: 'checkin' });
+  const st = num(r.Steps) || 0, stg = rest ? 6000 : stepsTarget(wk)[0];
+  P.push({ id: 'steps', ic: '👟', n: 'Steps', v: `${st.toLocaleString('en-IN')}/${stg.toLocaleString('en-IN')}`, f: st / stg, due: 22, go: 'checkin' });
+  const sl = num(r['Sleep (h)']);
+  P.push({ id: 'sleep', ic: '😴', n: 'Sleep', v: sl ? sl + ' h' : 'Not logged', f: sl ? sl / 7 : 0, due: 23, go: 'checkin' });
+  P.forEach(p => {
+    p.f = clamp(p.f);
+    p.st = p.f >= 1 ? 'done' : p.f > 0 ? 'part' : hr >= p.due ? 'late' : 'todo';
+  });
+  const pct = Math.round(P.reduce((a, p) => a + p.f, 0) / P.length * 100);
+  return { P, pct, done: P.filter(p => p.f >= 1).length };
+}
+function dayDash(d, dk) {
+  const { P, pct, done } = dayParts(d, dk);
+  const C = 2 * Math.PI * 51;
+  const next = P.find(p => p.st === 'late') || P.find(p => p.st === 'part') || P.find(p => p.st === 'todo');
+  const lab = { done: 'Done', part: 'In progress', late: 'Behind', todo: 'To do' };
+  const hist = Array.from({ length: 7 }, (_, i) => { const x = pd(d); x.setDate(x.getDate() - 6 + i); const k = ymd(x); return [k, k === d ? pct : dayParts(k, BY_WEEKDAY[x.getDay()]).pct]; });
+  return `<div class="card dd">
+    <div class="row" style="margin-bottom:12px"><h3 class="grow">Today's progress</h3><span class="mute small">${done}/${P.length} done</span></div>
+    <div class="ddtop">
+      <div class="ring"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="51" fill="none" stroke="var(--card2)" stroke-width="12"/><circle class="arc" cx="60" cy="60" r="51" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - pct / 100)}"/><defs><linearGradient id="rg"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs></svg><b><span><span data-count="${pct}">${pct}</span>%</span><small>today</small></b></div>
+      <div class="grow">
+        ${next ? `<button class="ddnext ${next.st}" data-go="${next.go}"><span class="mute small">${next.st === 'late' ? 'Catch up' : 'Next up'}</span><b>${next.ic} ${esc(next.n)}</b><span class="small">${esc(next.v)} →</span></button>` : `<div class="ddnext done"><b>🎉 All done today</b><span class="small mute">Great work – rest well.</span></div>`}
+        <div class="ddhist" aria-label="Last 7 days">${hist.map(([k, v]) => `<i title="${esc(fmtD(k))}: ${v}%" class="${k === d ? 't' : ''}"><em style="height:${Math.max(6, v)}%"></em></i>`).join('')}</div>
+        <div class="mute small" style="text-align:center;margin-top:4px">Last 7 days</div>
+      </div>
+    </div>
+    <div class="ddlist">${P.map(p => `<button class="ddi ${p.st}" data-go="${p.go}" aria-label="${esc(p.n)}: ${esc(p.v)}, ${lab[p.st]}">
+      <span class="ddic" aria-hidden="true">${p.ic}</span>
+      <span class="grow"><span class="row"><b class="grow">${esc(p.n)}</b><span class="small">${esc(p.v)}</span></span><span class="ddbar"><i style="width:${Math.round(p.f * 100)}%"></i></span></span>
+      <span class="ddst">${lab[p.st]}</span></button>`).join('')}</div>
+  </div>`;
+}
+
+/* ---------- BOTH MEMBERS: live day progress side by side ---------- */
+function memberParts(t, p) {
+  const dk = BY_WEEKDAY[pd(t).getDay()];
+  const res = p ? withUser(p, () => dayParts(t, dk)) : dayParts(t, dk);
+  if (p && !p.shareWeight) { // weight is private: leave it out instead of showing "not logged"
+    res.P = res.P.filter(x => x.id !== 'weigh');
+    res.pct = Math.round(res.P.reduce((a, x) => a + x.f, 0) / res.P.length * 100);
+    res.done = res.P.filter(x => x.f >= 1).length;
+  }
+  return res;
+}
+function membersCard() {
+  if (S.server < 2) return '';
+  const t = today(), ps = partners();
+  if (!ps.length) return `<div class="card mm"><div class="row"><div class="grow"><h3>Both of you</h3><div class="mute small">Turn on sharing to see each other's day progress live.</div></div><button class="btn sm" data-act="sharing">Set up</button></div></div>`;
+  const myName = (S.settings.Name || (S.me && S.me.name) || 'You').split(' ')[0];
+  const rows = [{ name: myName, me: 1, d: memberParts(t) }].concat(ps.map(p => ({ name: p.name.split(' ')[0], p, d: memberParts(t, p) })));
+  const lab = { done: 'done', part: 'in progress', late: 'behind', todo: 'to do' };
+  const at = S.partnersAt ? new Date(S.partnersAt) : null;
+  return `<div class="card mm"><div class="row" style="margin-bottom:10px"><div class="grow"><h3>Both of you · today</h3><div class="mute small">${at ? 'Updated ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') + ' · refreshes every 2 min' : 'Live from each other\'s saved logs'}</div></div><button class="btn sm" data-act="mmRefresh" aria-label="Refresh">↻</button></div>
+    <div class="mmgrid">${rows.map(r => {
+      const nx = r.d.P.find(x => x.st === 'late') || r.d.P.find(x => x.st === 'part') || r.d.P.find(x => x.st === 'todo');
+      return `<${r.me ? 'div' : 'button'} class="mmc"${r.me ? '' : ` data-partner="${esc(r.p.email)}"`}>
+        <div class="row" style="gap:10px">${miniRing(r.d.pct, 56)}<div class="grow" style="min-width:0"><b>${esc(r.name)}${r.me ? ' <span class="mute small">(you)</span>' : ''}</b><div class="mute small">${r.d.done}/${r.d.P.length} done</div></div></div>
+        <div class="mmchips">${r.d.P.map(x => `<span class="mmch ${x.st}" title="${esc(x.n)}: ${esc(x.v)} (${lab[x.st]})" aria-label="${esc(x.n)} ${lab[x.st]}">${x.ic}<i style="width:${Math.round(x.f * 100)}%"></i></span>`).join('')}</div>
+        <div class="small mmnext">${nx ? `${nx.st === 'late' ? 'Behind on' : 'Next'}: <b>${esc(nx.n)}</b> · ${esc(nx.v)}` : '🎉 All done'}</div>
+      </${r.me ? 'div' : 'button'}>`; }).join('')}</div>
+  </div>`;
+}
+let mmBusy = false;
+async function refreshPartners(force) {
+  if (mmBusy || S.server < 2 || !AUTH || !navigator.onLine) return;
+  if (!force && S.partnersAt && Date.now() - S.partnersAt < 60000) return;
+  mmBusy = true;
+  try {
+    const r = await gs('getPartners');
+    if (Array.isArray(r)) {
+      S.partners = r; S.partnersAt = Date.now(); saveCache();
+      const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.closest('#v-today');
+      if (view === 'today' && !typing && !document.querySelector('#sheet.on')) rToday();
+    }
+  } catch (e) { /* offline or server busy: keep the last data */ }
+  mmBusy = false;
+}
+setInterval(() => { if (view === 'today' && document.visibilityState === 'visible') refreshPartners(true); }, 120000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && view === 'today') refreshPartners(); });
 
 /* ---------- PROGRESS ---------- */
 let pEx = LS.get('pEx', 'bench'), pWeek = null;
@@ -2056,6 +2182,7 @@ document.addEventListener('click', async e => {
   if (a === 'beforeAfter') return openBeforeAfter();
   if (a === 'offSearch') return offSearch();
   if (a === 'cfSave') return saveCustomFood();
+  if (a === 'mmRefresh') { toast('Refreshing…'); return refreshPartners(true); }
   if (a === 'sharing') return openSharing();
   if (a === 'saveSharing') return saveSharing(b);
   if (a === 'cheersSeen') { const l = S.cheers || []; if (l.length) LS.set('cheersSeen', String(l[l.length - 1].At)); return rToday(); }
