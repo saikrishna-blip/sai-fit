@@ -561,6 +561,14 @@ table.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}tabl
 .ddi.done .ddst{background:color-mix(in srgb,#2f9e6b 18%,transparent);color:#2f9e6b}.ddi.done .ddbar i{background:#2f9e6b}
 .ddi.part .ddst{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
 .ddi.late .ddst{background:color-mix(in srgb,#e0a030 20%,transparent);color:#c07f10}.ddi.late .ddbar i{background:#e0a030}
+.mmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.mmc{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;text-align:left;width:100%}
+.mmc b{font-size:16px}.mmc .grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mmnext b{white-space:nowrap}.mmchips{display:flex;flex-wrap:wrap;gap:5px}
+.mmchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px}.mmch{position:relative;height:32px;border-radius:10px;display:grid;place-content:center;font-size:16px;background:var(--card);border:1.5px solid var(--line);overflow:hidden}
+.mmch i{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}
+.mmch.done{border-color:#2f9e6b;background:color-mix(in srgb,#2f9e6b 16%,var(--card))}.mmch.done i{background:#2f9e6b}
+.mmch.late{border-color:#e0a030;background:color-mix(in srgb,#e0a030 14%,var(--card))}.mmch.late i{background:#e0a030}
+.mmch.todo{opacity:.55}.mmnext{color:var(--mute)}.mmnext b{color:var(--ink)}
 .accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
 .accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
@@ -1803,7 +1811,8 @@ function analyticsCard() {
   rToday = function () {
     _rToday();
     const anchor = $('#v-today .dd') || $('#v-today .hero');
-    if (anchor) anchor.insertAdjacentHTML('afterend', statsCard() + insightsCard(true));
+    if (anchor) anchor.insertAdjacentHTML('afterend', membersCard() + statsCard() + insightsCard(true));
+    refreshPartners();
   };
   const _rProgress = rProgress;
   rProgress = function () {
@@ -1887,6 +1896,53 @@ function dayDash(d, dk) {
       <span class="ddst">${lab[p.st]}</span></button>`).join('')}</div>
   </div>`;
 }
+
+/* ---------- BOTH MEMBERS: live day progress side by side ---------- */
+function memberParts(t, p) {
+  const dk = BY_WEEKDAY[pd(t).getDay()];
+  const res = p ? withUser(p, () => dayParts(t, dk)) : dayParts(t, dk);
+  if (p && !p.shareWeight) { // weight is private: leave it out instead of showing "not logged"
+    res.P = res.P.filter(x => x.id !== 'weigh');
+    res.pct = Math.round(res.P.reduce((a, x) => a + x.f, 0) / res.P.length * 100);
+    res.done = res.P.filter(x => x.f >= 1).length;
+  }
+  return res;
+}
+function membersCard() {
+  if (S.server < 2) return '';
+  const t = today(), ps = partners();
+  if (!ps.length) return `<div class="card mm"><div class="row"><div class="grow"><h3>Both of you</h3><div class="mute small">Turn on sharing to see each other's day progress live.</div></div><button class="btn sm" data-act="sharing">Set up</button></div></div>`;
+  const myName = (S.settings.Name || (S.me && S.me.name) || 'You').split(' ')[0];
+  const rows = [{ name: myName, me: 1, d: memberParts(t) }].concat(ps.map(p => ({ name: p.name.split(' ')[0], p, d: memberParts(t, p) })));
+  const lab = { done: 'done', part: 'in progress', late: 'behind', todo: 'to do' };
+  const at = S.partnersAt ? new Date(S.partnersAt) : null;
+  return `<div class="card mm"><div class="row" style="margin-bottom:10px"><div class="grow"><h3>Both of you · today</h3><div class="mute small">${at ? 'Updated ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') + ' · refreshes every 2 min' : 'Live from each other\'s saved logs'}</div></div><button class="btn sm" data-act="mmRefresh" aria-label="Refresh">↻</button></div>
+    <div class="mmgrid">${rows.map(r => {
+      const nx = r.d.P.find(x => x.st === 'late') || r.d.P.find(x => x.st === 'part') || r.d.P.find(x => x.st === 'todo');
+      return `<${r.me ? 'div' : 'button'} class="mmc"${r.me ? '' : ` data-partner="${esc(r.p.email)}"`}>
+        <div class="row" style="gap:10px">${miniRing(r.d.pct, 56)}<div class="grow" style="min-width:0"><b>${esc(r.name)}${r.me ? ' <span class="mute small">(you)</span>' : ''}</b><div class="mute small">${r.d.done}/${r.d.P.length} done</div></div></div>
+        <div class="mmchips">${r.d.P.map(x => `<span class="mmch ${x.st}" title="${esc(x.n)}: ${esc(x.v)} (${lab[x.st]})" aria-label="${esc(x.n)} ${lab[x.st]}">${x.ic}<i style="width:${Math.round(x.f * 100)}%"></i></span>`).join('')}</div>
+        <div class="small mmnext">${nx ? `${nx.st === 'late' ? 'Behind on' : 'Next'}: <b>${esc(nx.n)}</b> · ${esc(nx.v)}` : '🎉 All done'}</div>
+      </${r.me ? 'div' : 'button'}>`; }).join('')}</div>
+  </div>`;
+}
+let mmBusy = false;
+async function refreshPartners(force) {
+  if (mmBusy || S.server < 2 || !AUTH || !navigator.onLine) return;
+  if (!force && S.partnersAt && Date.now() - S.partnersAt < 60000) return;
+  mmBusy = true;
+  try {
+    const r = await gs('getPartners');
+    if (Array.isArray(r)) {
+      S.partners = r; S.partnersAt = Date.now(); saveCache();
+      const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.closest('#v-today');
+      if (view === 'today' && !typing && !document.querySelector('#sheet.on')) rToday();
+    }
+  } catch (e) { /* offline or server busy: keep the last data */ }
+  mmBusy = false;
+}
+setInterval(() => { if (view === 'today' && document.visibilityState === 'visible') refreshPartners(true); }, 120000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && view === 'today') refreshPartners(); });
 
 /* ---------- PROGRESS ---------- */
 let pEx = LS.get('pEx', 'bench'), pWeek = null;
@@ -2126,6 +2182,7 @@ document.addEventListener('click', async e => {
   if (a === 'beforeAfter') return openBeforeAfter();
   if (a === 'offSearch') return offSearch();
   if (a === 'cfSave') return saveCustomFood();
+  if (a === 'mmRefresh') { toast('Refreshing…'); return refreshPartners(true); }
   if (a === 'sharing') return openSharing();
   if (a === 'saveSharing') return saveSharing(b);
   if (a === 'cheersSeen') { const l = S.cheers || []; if (l.length) LS.set('cheersSeen', String(l[l.length - 1].At)); return rToday(); }
