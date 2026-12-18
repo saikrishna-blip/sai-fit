@@ -922,12 +922,12 @@ function rTrain() {
     <div class="photo"><label>📷 Gym photo<input type="file" accept="image/*" data-photo="Gym"></label>${day(t)['Gym photo'] ? `<a href="${safeUrl(day(t)['Gym photo'])}" target="_blank" rel="noopener">saved</a>` : ''}</div>
     <button class="btn ok block" style="margin-top:12px;min-height:54px" data-act="finish">${s.saved ? 'Saved ✓ – save again' : 'Finish & save workout'}</button></div>`;
 }
-// Form videos from the trainer's plan PDF (picked Dec 14, 2026). A video set in the plan sheet (e.v) wins.
+// Form videos from the trainer's plan PDF; every link checked against its YouTube title on Dec 17, 2026. A video set in the plan sheet (e.v) wins.
 const FORM_VIDS = {
-  bench: ['Oz_NQCflcgk', 680], pecdeck: 'JY2PW3LhHtQ', lateral: 'ze4JaQCcGLg', dbpress: 'zjSNTFwPhus', pushdown: 'WKEl69bIGus', crosscable: '_w-HpW70nSQ', crunch: 'KweUYETA8RU', plank: 'TBZAdtsoGgw',
+  bench: 'JY2PW3LhHtQ', pecdeck: 'ze4JaQCcGLg', lateral: 'zjSNTFwPhus', dbpress: 'WKEl69bIGus', pushdown: '_w-HpW70nSQ', crosscable: 'KweUYETA8RU', crunch: 'TBZAdtsoGgw', plank: '6LqqeBtFn9M',
   latpull: 'rpkWBC1gCcE', cablerow: 'XaHV_8Nbyug', reardeltm: 'e4dJ1QoxUtI', rglat: 'KJagidLHaO8', curl: 'xdW1P0wsMzQ', ezcurl: '5NsFLGUf0Fo', ropecrunch: 'tgusmyhJKgU', woodchop: 'he4IhLc1d5k',
   frontsquat: 'fvJbJ2D-hrA', legext: 'xAUvXdHu1sI', legcurl: 'Z5pRnXaCjpM', calf: 'nxK14pAb8bE',
-  incline: '5kyLUGVq_pk', hilofly: '8Um35Es-ROE', smpress: '1MPxZjVuLyY', ohext: 'W6h3t9mkRrY', sacable: 'juNUDw4hVHU',
+  incline: '5kyLUGVq_pk', hilofly: '8Um35Es-ROE', smpress: '3R14MnZbcpw', ohext: 'W6h3t9mkRrY', sacable: 'juNUDw4hVHU',
   ngpull: 'ywhh5jbw1PI', csrow: '2ByilQ4NaAs', sapull: 'o6LIKji8TCk', rdfly: 'UO_v23hHAdM', hammer: 'JoF6iPSStCw', preacher: 'jilTTmyEoYY',
   legpress: '90NY9tka1TQ', trapbar: '5BpuTmfQjro',
   revpull: 'KJagidLHaO8', neutralpull: 'ywhh5jbw1PI', reardeltfly: 'UO_v23hHAdM'
