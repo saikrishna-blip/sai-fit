@@ -569,14 +569,15 @@ table.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}tabl
 .mmch.done{border-color:#2f9e6b;background:color-mix(in srgb,#2f9e6b 16%,var(--card))}.mmch.done i{background:#2f9e6b}
 .mmch.late{border-color:#e0a030;background:color-mix(in srgb,#e0a030 14%,var(--card))}.mmch.late i{background:#e0a030}
 .mmch.todo{opacity:.55}.mmnext{color:var(--mute)}.mmnext b{color:var(--ink)}
+.mmback{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-bottom:10px;border-radius:14px;background:color-mix(in srgb,#e0a030 14%,var(--card2));border:1px solid #e0a030}
 .accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
 .accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
 .accpick button.on{border-color:var(--g2);box-shadow:0 0 0 3px rgba(var(--g2r),.2)}
 </style>
 <canvas id="fx"></canvas>
-<script src="anim.js?v=15"></script>
-<script src="report.js?v=15"></script>
+<script src="anim.js?v=16"></script>
+<script src="report.js?v=16"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1325,7 +1326,7 @@ async function saveSharing(btn) {
   const fields = { 'Share with': emails.join(', '), 'Share weight': $('#sh_w').checked ? 'Yes' : 'No', 'Share photos': $('#sh_p').checked ? 'Yes' : 'No' };
   try {
     S.settings = await gs('saveProfile', fields); saveCache();
-    $('#sheet').classList.remove('on'); toast(emails.length ? 'Sharing saved' : 'Sharing turned off'); render();
+    $('#sheet').classList.remove('on'); toast(emails.length ? 'Sharing saved' : 'Sharing turned off'); (S.partners || []).forEach(q => { q.iShare = emails.map(e => e.toLowerCase()).includes(q.email); }); render(); refreshPartners(true);
   } catch (e) { btn.disabled = false; toast('Could not save: ' + e.message); }
 }
 async function sendCheer(b) {
@@ -1917,6 +1918,7 @@ function membersCard() {
   const lab = { done: 'done', part: 'in progress', late: 'behind', todo: 'to do' };
   const at = S.partnersAt ? new Date(S.partnersAt) : null;
   return `<div class="card mm"><div class="row" style="margin-bottom:10px"><div class="grow"><h3>Both of you · today</h3><div class="mute small">${at ? 'Updated ' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') + ' · refreshes every 2 min' : 'Live from each other\'s saved logs'}</div></div><button class="btn sm" data-act="mmRefresh" aria-label="Refresh">↻</button></div>
+    ${ps.filter(p => !p.iShare).map(p => `<div class="mmback"><span class="grow small">${esc(p.name.split(' ')[0])} shares with you, but you are not sharing back – so ${esc(p.name.split(' ')[0])} can't see your progress.</span><button class="btn sm pri" data-act="sharing">Share back</button></div>`).join('')}
     <div class="mmgrid">${rows.map(r => {
       const nx = r.d.P.find(x => x.st === 'late') || r.d.P.find(x => x.st === 'part') || r.d.P.find(x => x.st === 'todo');
       return `<${r.me ? 'div' : 'button'} class="mmc"${r.me ? '' : ` data-partner="${esc(r.p.email)}"`}>
@@ -2022,6 +2024,7 @@ function rPlan() {
   const sched = [[1,'d1'],[2,'d2'],[3,'d3'],[4,'d4'],[5,'d5'],[6,'d6'],[0,'rest']];
   $('#v-plan').innerHTML = `
   <div class="card" style="margin-top:6px"><div class="me"><div class="av">${esc((me.name || me.email || '?')[0].toUpperCase())}</div><div class="grow"><b>${esc(me.name || me.email)}</b> ${me.role ? `<span class="badge">${esc(me.role)}</span>` : ''}<div class="mute small">${esc(me.email)}</div></div><button class="btn sm" data-act="signout">Sign out</button></div></div>
+  ${S.server >= 2 ? (() => { const sh = String(S.settings['Share with'] || '').split(/[,;\s]+/).filter(Boolean); return `<div class="card"><div class="row"><div class="grow"><h3>Sharing</h3><div class="mute small">${sh.length ? 'Your progress is shared with ' + esc(sh.map(e => { const q = (S.partners || []).find(x => x.email === e.toLowerCase()); return q ? q.name.split(' ')[0] : e; }).join(', ')) : 'Not shared with anyone yet'}</div></div><button class="btn sm" data-act="sharing">${sh.length ? 'Change' : 'Set up'}</button></div></div>`; })() : ''}
   <div class="card"><div class="row"><h3 class="grow">My profile</h3><button class="btn sm" data-act="editProfile">Edit</button></div>
     <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Start', S.settings['Start weight (kg)'] ? S.settings['Start weight (kg)'] + ' kg' : '–'], ['Goal', S.settings['Goal weight (kg)'] ? S.settings['Goal weight (kg)'] + ' kg' : (S.settings.Goal || '–')], ['Height', S.settings['Height (cm)'] ? S.settings['Height (cm)'] + ' cm' : '–'], ['Plan start', S.settings['Plan start date'] ? fmtD(S.settings['Plan start date']).slice(4) : '–'], ['Diet', S.settings.Diet || (diet === 'veg' ? 'Veg' : 'Non-veg')], ['Calories', kcalTarget() + ' kcal']].map(([k, v]) => `<div><span class="mute small">${k}</span><b style="font-size:16px">${esc(v)}</b></div>`).join('')}</div></div>
   ${window.SaiAnim && SaiAnim.list ? `<div class="card"><div class="row"><div class="grow"><h3>Exercise demos</h3><div class="mute small">${SaiAnim.list().length} animated exercises with form tips, muscles and common mistakes</div></div><button class="btn sm" data-act="demos">Open</button></div></div>` : ''}
