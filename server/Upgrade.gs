@@ -344,3 +344,5 @@ function waterReminders_(u, cfg) {
   });
   return { ok: true, count: ids.length, ml: ml, goalL: goalL };
 }
+// Run once from the editor to give the script Calendar permission (read-only check, changes nothing).
+function authorizeCalendar() { return CalendarApp.getCalendarsByName(WATER_CAL).length; }
