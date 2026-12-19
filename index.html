@@ -570,14 +570,18 @@ table.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}tabl
 .mmch.late{border-color:#e0a030;background:color-mix(in srgb,#e0a030 14%,var(--card))}.mmch.late i{background:#e0a030}
 .mmch.todo{opacity:.55}.mmnext{color:var(--mute)}.mmnext b{color:var(--ink)}
 .mmback{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-bottom:10px;border-radius:14px;background:color-mix(in srgb,#e0a030 14%,var(--card2));border:1px solid #e0a030}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wrdays{display:flex;gap:6px;flex-wrap:wrap}
+.wrd input{position:absolute;opacity:0;pointer-events:none}.wrd span{display:inline-block;padding:8px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:600;font-size:14px}
+.wrd input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}.wrd input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.wrslots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.wrslots span{display:flex;flex-direction:column;align-items:center;padding:6px 8px;border-radius:10px;background:var(--card2);font-size:12px;font-weight:600;min-width:62px}.wrslots small{color:var(--mute);font-weight:500}
 .accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
 .accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
 .accpick button.on{border-color:var(--g2);box-shadow:0 0 0 3px rgba(var(--g2r),.2)}
 </style>
 <canvas id="fx"></canvas>
-<script src="anim.js?v=16"></script>
-<script src="report.js?v=16"></script>
+<script src="anim.js?v=18"></script>
+<script src="report.js?v=18"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1863,14 +1867,15 @@ function dayParts(d, dk) {
   const prot = num(r['Protein (g)']), pt = proteinTarget();
   if (prot) P.push({ id: 'prot', ic: '🥚', n: 'Protein', v: `${Math.round(prot)}/${pt} g`, f: prot / pt, due: 22, go: 'checkin' });
   const w = num(r['Water (L)']) || 0, wtg = waterTarget();
-  P.push({ id: 'water', ic: '💧', n: 'Water', v: `${w}/${wtg} L`, f: w / wtg, due: 22, go: 'checkin' });
+  const wdue = waterDueNow(d);
+  P.push({ id: 'water', ic: '💧', n: 'Water', v: `${w}/${wtg} L` + (wdue && w < wdue ? ` · aim ${wdue} by now` : ''), f: w / wtg, due: 22, go: 'checkin', behind: !!(wdue && w < wdue) });
   const st = num(r.Steps) || 0, stg = rest ? 6000 : stepsTarget(wk)[0];
   P.push({ id: 'steps', ic: '👟', n: 'Steps', v: `${st.toLocaleString('en-IN')}/${stg.toLocaleString('en-IN')}`, f: st / stg, due: 22, go: 'checkin' });
   const sl = num(r['Sleep (h)']);
   P.push({ id: 'sleep', ic: '😴', n: 'Sleep', v: sl ? sl + ' h' : 'Not logged', f: sl ? sl / 7 : 0, due: 23, go: 'checkin' });
   P.forEach(p => {
     p.f = clamp(p.f);
-    p.st = p.f >= 1 ? 'done' : p.f > 0 ? 'part' : hr >= p.due ? 'late' : 'todo';
+    p.st = p.f >= 1 ? 'done' : p.behind ? 'late' : p.f > 0 ? 'part' : hr >= p.due ? 'late' : 'todo';
   });
   const pct = Math.round(P.reduce((a, p) => a + p.f, 0) / P.length * 100);
   return { P, pct, done: P.filter(p => p.f >= 1).length };
@@ -1945,6 +1950,89 @@ async function refreshPartners(force) {
 }
 setInterval(() => { if (view === 'today' && document.visibilityState === 'visible') refreshPartners(true); }, 120000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && view === 'today') refreshPartners(); });
+
+/* ---------- WATER REMINDERS (work hours, % of daily target, Google Calendar alerts) ---------- */
+const WR_DEF = { on: false, start: '09:30', end: '18:30', days: [1, 2, 3, 4, 5, 6], every: 30, pct: 80 };
+function waterCfg() { let c = {}; try { c = JSON.parse(S.settings['Water reminders'] || '{}'); } catch (e) {} return Object.assign({}, WR_DEF, c); }
+const wrMin = s => { const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/); return m ? +m[1] * 60 + +m[2] : null; };
+function waterPlan(c) {
+  c = c || waterCfg();
+  const a = wrMin(c.start), b = wrMin(c.end), every = +c.every || 30;
+  const slots = []; if (a != null && b != null && b > a) for (let t = a; t < b; t += every) slots.push(t);
+  const goalL = Math.round(waterTarget() * c.pct / 100 * 10) / 10;
+  const ml = slots.length ? Math.ceil(goalL * 1000 / slots.length / 50) * 50 : 0;
+  return { slots, goalL, ml, a, b, every };
+}
+// How much water you should have had by now today (null when outside the reminder days)
+function waterDueNow(d) {
+  const c = waterCfg(); if (!c.on || d !== today()) return null;
+  const now = new Date(); if (!c.days.includes(now.getDay())) return null;
+  const p = waterPlan(c), m = now.getHours() * 60 + now.getMinutes();
+  const n = p.slots.filter(t => t <= m).length;
+  return n ? Math.min(p.goalL, Math.round(p.ml * n / 100) / 10) : 0;
+}
+const hm12 = t => { const h = Math.floor(t / 60), mm = String(t % 60).padStart(2, '0'); return `${(h % 12) || 12}:${mm} ${h < 12 ? 'am' : 'pm'}`; };
+function waterCard() {
+  const c = waterCfg(), p = waterPlan(c), D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  return `<div class="card"><div class="row"><div class="grow"><h3>💧 Water reminders</h3><div class="mute small">${c.on ? `${hm12(p.a)} – ${hm12(p.b)} · every ${c.every} min · ${c.days.map(i => D[i]).join(', ')}<br>${p.ml} ml each time → ${p.goalL} L (${c.pct}% of ${waterTarget()} L)` : 'Off – get a phone alert to drink during your working hours'}</div></div><button class="btn sm" data-act="waterRem">${c.on ? 'Change' : 'Set up'}</button></div></div>`;
+}
+function openWaterRem() {
+  const c = waterCfg(), D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const owner = S.me && S.me.role === 'Owner';
+  openSheet(`<h2 style="font-size:22px">💧 Water reminders</h2>
+    <p class="mute small" style="margin:4px 0 12px">Pick your working hours. ${c.pct}% of your daily water is split evenly across them, and Google Calendar alerts you each time.</p>
+    <label class="shrow"><span class="grow"><b>Reminders on</b></span><input type="checkbox" id="wr_on" ${c.on ? 'checked' : ''}></label>
+    <div class="grid2" style="margin-top:10px"><div><label class="l" for="wr_s">From</label><input class="f" type="time" id="wr_s" value="${c.start}"></div><div><label class="l" for="wr_e">To</label><input class="f" type="time" id="wr_e" value="${c.end}"></div></div>
+    <label class="l" style="margin-top:10px">Days</label><div class="wrdays">${D.map((n, i) => `<label class="wrd"><input type="checkbox" class="wr_d" value="${i}" ${c.days.includes(i) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
+    <div class="grid2" style="margin-top:10px"><div><label class="l" for="wr_i">Remind every</label><select class="f" id="wr_i">${[30, 45, 60, 90, 120].map(m => `<option value="${m}" ${+c.every === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></div>
+      <div><label class="l" for="wr_p">Share of daily water</label><select class="f" id="wr_p">${[60, 70, 80, 90, 100].map(m => `<option value="${m}" ${+c.pct === m ? 'selected' : ''}>${m}%</option>`).join('')}</select></div></div>
+    <div class="card" id="wr_prev" style="margin-top:12px"></div>
+    ${owner ? '' : '<div class="mute small" style="margin:8px 0">Phone alerts through Google Calendar work on the owner account for now. On this account you get the schedule on Today, and an alert while the app is open.</div>'}
+    <button class="btn pri block" data-act="saveWaterRem">Save reminders</button>`);
+  wrPreview();
+}
+function wrForm() {
+  return { on: $('#wr_on').checked, start: $('#wr_s').value, end: $('#wr_e').value, days: [...document.querySelectorAll('.wr_d')].filter(x => x.checked).map(x => +x.value), every: +$('#wr_i').value, pct: +$('#wr_p').value };
+}
+function wrPreview() {
+  const box = $('#wr_prev'); if (!box) return;
+  const c = wrForm(), p = waterPlan(c);
+  if (!p.slots.length) { box.innerHTML = '<span class="small" style="color:#c07f10">“To” must be after “From”.</span>'; return; }
+  box.innerHTML = `<b>${p.slots.length} reminders · ${p.ml} ml each</b><div class="mute small">${p.goalL} L by ${hm12(p.b)} – ${c.pct}% of your ${waterTarget()} L target. The rest after work.</div>
+    <div class="wrslots">${p.slots.map((t, i) => `<span>${hm12(t)}<small>${Math.min(p.goalL, Math.round(p.ml * (i + 1) / 100) / 10)} L</small></span>`).join('')}</div>`;
+}
+async function saveWaterRem(btn) {
+  if (btn.disabled) return;
+  const c = wrForm(), p = waterPlan(c);
+  if (c.on && !p.slots.length) return toast('“To” must be after “From”');
+  if (c.on && !c.days.length) return toast('Pick at least one day');
+  if (p.slots.length > 40) return toast('Too many reminders – pick a longer interval');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    S.settings = await gs('saveProfile', { 'Water reminders': JSON.stringify(c) }); saveCache();
+    let msg = c.on ? 'Water schedule saved' : 'Water reminders off';
+    if (S.me && S.me.role === 'Owner') {
+      const r = await gs('setWaterReminders', Object.assign({ target: waterTarget() }, c));
+      if (r && r.ok) msg = c.on ? `✓ ${r.count} calendar alerts set · ${r.ml} ml each` : 'Calendar alerts removed';
+      else if (r && r.reason) msg = r.reason;
+    }
+    $('#sheet').classList.remove('on'); toast(msg); render();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Save reminders';
+    toast(/setWaterReminders|Unknown function|not a function/i.test(e.message) ? 'Schedule saved – calendar alerts need the server update' : 'Could not save: ' + e.message);
+  }
+}
+// While the app is open: a gentle in-app nudge at each reminder time
+let wrLast = '';
+setInterval(() => {
+  const c = waterCfg(); if (!c.on || document.visibilityState !== 'visible') return;
+  const now = new Date(); if (!c.days.includes(now.getDay())) return;
+  const m = now.getHours() * 60 + now.getMinutes(), p = waterPlan(c);
+  if (!p.slots.includes(m)) return;
+  const k = today() + ':' + m; if (k === wrLast) return; wrLast = k;
+  const due = waterDueNow(today()) || 0, have = num(day(today())['Water (L)']) || 0;
+  toast(have >= due ? `💧 On track – ${have} L so far` : `💧 Time to drink ${p.ml} ml – aim ${due} L by now (you have ${have} L)`); haptic(30);
+}, 20000);
 
 /* ---------- PROGRESS ---------- */
 let pEx = LS.get('pEx', 'bench'), pWeek = null;
@@ -2025,6 +2113,7 @@ function rPlan() {
   $('#v-plan').innerHTML = `
   <div class="card" style="margin-top:6px"><div class="me"><div class="av">${esc((me.name || me.email || '?')[0].toUpperCase())}</div><div class="grow"><b>${esc(me.name || me.email)}</b> ${me.role ? `<span class="badge">${esc(me.role)}</span>` : ''}<div class="mute small">${esc(me.email)}</div></div><button class="btn sm" data-act="signout">Sign out</button></div></div>
   ${S.server >= 2 ? (() => { const sh = String(S.settings['Share with'] || '').split(/[,;\s]+/).filter(Boolean); return `<div class="card"><div class="row"><div class="grow"><h3>Sharing</h3><div class="mute small">${sh.length ? 'Your progress is shared with ' + esc(sh.map(e => { const q = (S.partners || []).find(x => x.email === e.toLowerCase()); return q ? q.name.split(' ')[0] : e; }).join(', ')) : 'Not shared with anyone yet'}</div></div><button class="btn sm" data-act="sharing">${sh.length ? 'Change' : 'Set up'}</button></div></div>`; })() : ''}
+  ${waterCard()}
   <div class="card"><div class="row"><h3 class="grow">My profile</h3><button class="btn sm" data-act="editProfile">Edit</button></div>
     <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['Start', S.settings['Start weight (kg)'] ? S.settings['Start weight (kg)'] + ' kg' : '–'], ['Goal', S.settings['Goal weight (kg)'] ? S.settings['Goal weight (kg)'] + ' kg' : (S.settings.Goal || '–')], ['Height', S.settings['Height (cm)'] ? S.settings['Height (cm)'] + ' cm' : '–'], ['Plan start', S.settings['Plan start date'] ? fmtD(S.settings['Plan start date']).slice(4) : '–'], ['Diet', S.settings.Diet || (diet === 'veg' ? 'Veg' : 'Non-veg')], ['Calories', kcalTarget() + ' kcal']].map(([k, v]) => `<div><span class="mute small">${k}</span><b style="font-size:16px">${esc(v)}</b></div>`).join('')}</div></div>
   ${window.SaiAnim && SaiAnim.list ? `<div class="card"><div class="row"><div class="grow"><h3>Exercise demos</h3><div class="mute small">${SaiAnim.list().length} animated exercises with form tips, muscles and common mistakes</div></div><button class="btn sm" data-act="demos">Open</button></div></div>` : ''}
@@ -2188,6 +2277,8 @@ document.addEventListener('click', async e => {
   if (a === 'mmRefresh') { toast('Refreshing…'); return refreshPartners(true); }
   if (a === 'sharing') return openSharing();
   if (a === 'saveSharing') return saveSharing(b);
+  if (a === 'waterRem') return openWaterRem();
+  if (a === 'saveWaterRem') return saveWaterRem(b);
   if (a === 'cheersSeen') { const l = S.cheers || []; if (l.length) LS.set('cheersSeen', String(l[l.length - 1].At)); return rToday(); }
   if (a === 'sendReport') return sendReport(b);
   if (a === 'copyRep') return copyText($('#rep').textContent);
@@ -2207,6 +2298,7 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('input', e => {
+  if (e.target.id && /^wr_/.test(e.target.id) || e.target.classList.contains('wr_d')) { wrPreview(); return; }
   const t = e.target, d = t.dataset;
   if (d.k) return setVal(d.k, Number(d.j), d.f, t.value);
   if (d.ci) { ci[d.ci] = t.value; draftCI(); if (d.ci === 'scale') $('#actual').textContent = actualOf() ?? '–'; return; }
@@ -2219,6 +2311,7 @@ document.addEventListener('input', e => {
   if (t.id === 'fdq') { FD.q = t.value; FD.off = null; clearTimeout(FD.tm); FD.tm = setTimeout(() => { drawFood(); const q = $('#fdq'); if (q) { q.focus(); } }, 180); return; }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id && /^wr_/.test(e.target.id) || e.target.classList.contains('wr_d')) { wrPreview(); return; }
   const t = e.target;
   if (t.id === 'phone') { ci.phone = t.checked; draftCI(); return rCheckin(); }
   if (t.id === 'ciDate') { ciDate = t.value || today(); ci = null; return rCheckin(); }

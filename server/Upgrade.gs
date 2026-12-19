@@ -307,3 +307,42 @@ function partnerPhoto_(u, email, url) {
   if (!to || !sharesWith_(to, u.Email) || settingsFor_(to)['Share photos'] !== 'Yes') throw new Error('Photos are not shared');
   return getPhoto_(to, url);
 }
+
+/* ---------- Water reminders → Google Calendar (owner's calendar) ----------
+   Makes one repeating event per reminder time in a calendar called "Gnana Fit – Water",
+   each with a phone notification at that time. Saving again replaces the old reminders. */
+const WATER_CAL = 'Gnana Fit – Water';
+API.setWaterReminders = (u, cfg) => locked_(() => waterReminders_(u, cfg || {}));
+function waterReminders_(u, cfg) {
+  if (u.Role !== 'Owner') return { ok: false, reason: 'Calendar reminders go to the app owner\'s Google Calendar, so they are only available on the owner account for now.' };
+  const props = PropertiesService.getScriptProperties(), key = 'waterSeries:' + u.Email.toLowerCase();
+  const old = JSON.parse(props.getProperty(key) || '[]');
+  old.forEach(id => { try { const s = CalendarApp.getEventSeriesById(id); if (s) s.deleteEventSeries(); } catch (e) {} });
+  props.setProperty(key, '[]');
+  if (!cfg.on) return { ok: true, count: 0 };
+  const hm = s => { const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/); if (!m) throw new Error('Bad time ' + s); return +m[1] * 60 + +m[2]; };
+  const a = hm(cfg.start), b = hm(cfg.end), every = Math.max(15, Math.min(180, +cfg.every || 30));
+  if (b <= a) throw new Error('End time must be after start time');
+  const slots = []; for (let t = a; t < b; t += every) slots.push(t);
+  if (!slots.length || slots.length > 40) throw new Error('Too many or too few reminders – change the interval');
+  const goalL = Math.round((+cfg.target || 4) * (+cfg.pct || 80) / 100 * 10) / 10;
+  const ml = Math.ceil(goalL * 1000 / slots.length / 50) * 50;
+  const W = CalendarApp.Weekday, names = [W.SUNDAY, W.MONDAY, W.TUESDAY, W.WEDNESDAY, W.THURSDAY, W.FRIDAY, W.SATURDAY];
+  const days = (cfg.days && cfg.days.length ? cfg.days : [1, 2, 3, 4, 5, 6]).map(d => names[+d]).filter(Boolean);
+  const cal = CalendarApp.getCalendarsByName(WATER_CAL)[0] || CalendarApp.createCalendar(WATER_CAL, { color: CalendarApp.Color.TURQUOISE, summary: 'Water reminders from Gnana Fit' });
+  const base = new Date(); base.setHours(0, 0, 0, 0);
+  const ids = [];
+  slots.forEach((t, i) => {
+    const st = new Date(base.getTime() + t * 60000), en = new Date(st.getTime() + 5 * 60000);
+    const cum = Math.min(goalL, Math.round(ml * (i + 1) / 100) / 10);
+    const hh = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+    const s = cal.createEventSeries('💧 Drink ' + ml + ' ml', st, en, CalendarApp.newRecurrence().addWeeklyRule().onlyOnWeekdays(days),
+      { description: 'By ' + hh + ' aim for ' + cum + ' L of ' + goalL + ' L (' + (cfg.pct || 80) + '% of your ' + cfg.target + ' L daily target during work hours). Log it in Gnana Fit.' });
+    s.removeAllReminders(); s.addPopupReminder(0);
+    ids.push(s.getId());
+    props.setProperty(key, JSON.stringify(ids));
+  });
+  return { ok: true, count: ids.length, ml: ml, goalL: goalL };
+}
+// Run once from the editor to give the script Calendar permission (read-only check, changes nothing).
+function authorizeCalendar() { return CalendarApp.getCalendarsByName(WATER_CAL).length; }
