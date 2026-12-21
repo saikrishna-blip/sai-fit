@@ -17,7 +17,7 @@ const SAIFIT_SERVER_VERSION = 2;
 [
   'Chest (cm)', 'Waist (cm)', 'Arms (cm)', 'Thighs (cm)', 'Shoulders (cm)', 'Body fat (%)',
   'Calories (kcal)', 'Protein (g)', 'Carbs (g)', 'Fat (g)', 'Food log',
-  'Workout duration (min)', 'Calories burned (est)', 'Workout notes'
+  'Workout duration (min)', 'Calories burned (est)', 'Workout notes', 'Stretch done'
 ].forEach(h => { if (DAY_HEADERS.indexOf(h) < 0) DAY_HEADERS.push(h); });
 ['Note', 'Type', 'Group'].forEach(h => { if (WL_HEADERS.indexOf(h) < 0) WL_HEADERS.push(h); });
 ['Experience', 'Training days', 'Session length (min)', 'Equipment', 'Units', 'Accent', 'Reminders'].forEach(k => { if (PROFILE_KEYS.indexOf(k) < 0) PROFILE_KEYS.push(k); });
