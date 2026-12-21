@@ -570,14 +570,17 @@ table.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}tabl
 .mmch.late{border-color:#e0a030;background:color-mix(in srgb,#e0a030 14%,var(--card))}.mmch.late i{background:#e0a030}
 .mmch.todo{opacity:.55}.mmnext{color:var(--mute)}.mmnext b{color:var(--ink)}
 .mmback{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-bottom:10px;border-radius:14px;background:color-mix(in srgb,#e0a030 14%,var(--card2));border:1px solid #e0a030}
+.stl{display:grid;gap:8px}.st{padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}.st.done{border-color:#2f9e6b;background:color-mix(in srgb,#2f9e6b 10%,var(--card2))}.st.now{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.st .tick{flex:none}.stv summary{cursor:pointer;font-weight:600;color:var(--acc);font-size:14px;padding:4px 0}.stv .vid{margin:6px 0}
+.sgrun{padding:12px;border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,var(--card2));border:1px solid var(--acc);margin-bottom:10px;text-align:center}.sgrun b{font-size:18px}
 .accpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .accpick button{border-radius:16px;border:2px solid var(--line);background:var(--card2);padding:10px 4px 8px;font-weight:650;font-size:12.5px;display:grid;gap:6px;justify-items:center;transition:all .3s var(--ease)}
 .accpick button i{width:34px;height:34px;border-radius:50%;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
 .accpick button.on{border-color:var(--g2);box-shadow:0 0 0 3px rgba(var(--g2r),.2)}
 </style>
 <canvas id="fx"></canvas>
-<script src="anim.js?v=19"></script>
-<script src="report.js?v=19"></script>
+<script src="anim.js?v=20"></script>
+<script src="report.js?v=20"></script>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -918,7 +921,8 @@ function rTrain() {
   ${stage(0, 'Warm-up', '5 min treadmill walk / jog', s.warm, `<div class="clock" data-timer="warm" data-sec="300">5:00</div><div class="row"><button class="btn pri grow" data-tbtn="warm" data-timerbtn="warm" data-sec="300">Start</button><button class="btn grow" data-act="warmDone">${s.warm ? 'Done ✓' : 'Mark done'}</button></div>`)}
   ${stage(1, 'Mobility', "Coach's video · 5–8 min · plays right here", s.mob, `<div class="vid">${videoFrame()}</div><p class="small mute" style="margin:8px 0 6px">If the player says <b>Video unavailable</b>, its owner doesn't let it play inside other apps – use the button below.</p><a class="btn block" href="https://www.youtube.com/watch?v=${encodeURIComponent(VIDEO)}&t=${Number(VIDEO_START) || 0}s" target="_blank" rel="noopener">▶ Open coach's mobility video</a><button class="btn block" style="margin-top:10px" data-act="mobDone">${s.mob ? 'Done ✓' : 'Mark done'}</button>`)}
   ${stage(2, 'Exercises', `${D.ex.length} in order · rest 1–3 min between sets`, exDone === D.ex.length, exHtml)}
-  ${stage(3, 'Cardio (LISS)', '30 min steady pace – you can still talk', s.cardioDone, `<div class="chips">${['Cross trainer', 'Treadmill', 'Cycle'].map(m => `<button class="chip ${s.machine === m ? 'on' : ''}" data-machine="${m}">${m}</button>`).join('')}</div><div class="clock" data-timer="cardio" data-sec="1800">30:00</div><div class="row"><button class="btn pri grow" data-tbtn="cardio" data-timerbtn="cardio" data-sec="1800">Start</button><button class="btn grow" data-act="cardioDone">${s.cardioDone ? 'Done ✓' : 'Mark done'}</button></div><label class="l" for="cMin">Minutes done</label><input class="f" id="cMin" inputmode="numeric" value="${esc(s.cardioMin)}" placeholder="30"><p class="mute small">Phone out of your pocket – steps should count only outside the gym.</p>`)}
+  ${stage(3, 'Cool-down stretch', `${STRETCH_SEQ[stretchType(D)].length} stretches with videos · before cardio`, s.stretch, stretchBody(s, D))}
+  ${stage(4, 'Cardio (LISS)', '30 min steady pace – you can still talk', s.cardioDone, `<div class="chips">${['Cross trainer', 'Treadmill', 'Cycle'].map(m => `<button class="chip ${s.machine === m ? 'on' : ''}" data-machine="${m}">${m}</button>`).join('')}</div><div class="clock" data-timer="cardio" data-sec="1800">30:00</div><div class="row"><button class="btn pri grow" data-tbtn="cardio" data-timerbtn="cardio" data-sec="1800">Start</button><button class="btn grow" data-act="cardioDone">${s.cardioDone ? 'Done ✓' : 'Mark done'}</button></div><label class="l" for="cMin">Minutes done</label><input class="f" id="cMin" inputmode="numeric" value="${esc(s.cardioMin)}" placeholder="30"><p class="mute small">Phone out of your pocket – steps should count only outside the gym.</p>`)}
   <div class="card"><h3>Finish</h3><p class="mute small" style="margin:6px 0 12px">Saves every set to “Workout Log” and marks today attended in “Daily Log”.</p>
     <div class="photo"><label>📷 Gym photo<input type="file" accept="image/*" data-photo="Gym"></label>${day(t)['Gym photo'] ? `<a href="${safeUrl(day(t)['Gym photo'])}" target="_blank" rel="noopener">saved</a>` : ''}</div>
     <button class="btn ok block" style="margin-top:12px;min-height:54px" data-act="finish">${s.saved ? 'Saved ✓ – save again' : 'Finish & save workout'}</button></div>`;
@@ -960,7 +964,7 @@ function finishWorkout(s) {
   const D = DAYS[s.dk], wk = weekOf(s.date), sets = [];
   D.ex.forEach(k => s.log[k].forEach((x, j) => { if (x.ok || x.kg !== '' || x.reps !== '') sets.push({ exercise: EX[k].n, set: j + 1, kg: x.kg, reps: x.reps, target: rx(k, s.dk, wk).txt, type: x.type || '', note: (s.notes && s.notes[k]) || '' }); }));
   if (!sets.length) { toast('Tick at least one set first'); return false; }
-  const fields = { 'Gym in': s.start || '', 'Gym out': s.date === today() ? hm() : '', 'Cardio (min)': s.cardioMin || (s.cardioDone ? 30 : ''), 'Mobility done': s.mob ? 'Yes' : 'No', 'Cardio machine': s.cardioDone || s.cardioMin ? s.machine : '' };
+  const fields = { 'Gym in': s.start || '', 'Gym out': s.date === today() ? hm() : '', 'Cardio (min)': s.cardioMin || (s.cardioDone ? 30 : ''), 'Mobility done': s.mob ? 'Yes' : 'No', 'Stretch done': s.stretch ? 'Yes' : 'No', 'Cardio machine': s.cardioDone || s.cardioMin ? s.machine : '' };
   if (s.start && s.date === today()) { const [h1, m1] = s.start.split(':').map(Number), [h2, m2] = hm().split(':').map(Number), mins = h2 * 60 + m2 - (h1 * 60 + m1); if (mins > 0 && mins < 400) fields['Workout duration (min)'] = mins; }
   const wname = D.t;
   S.days[s.date] = Object.assign({ Date: s.date }, S.days[s.date], fields, { Attended: 'Yes', Workout: wname });
@@ -1839,9 +1843,10 @@ function analyticsCard() {
 
 /* ---------- DAY DASHBOARD ---------- */
 // Live status of today: each item shows how far along it is, not just done / not done.
+let DP_NOSESS = false; // partner view: never mix in this phone's live session
 function dayParts(d, dk) {
   const r = day(d), wk = weekOf(d), rest = dk === 'rest';
-  const s = SESS && SESS.date === d ? SESS : null;
+  const s = !DP_NOSESS && SESS && SESS.date === d ? SESS : null;
   const hr = d === today() ? new Date().getHours() : 24;
   const clamp = x => Math.max(0, Math.min(1, x || 0));
   const P = [];
@@ -1850,6 +1855,8 @@ function dayParts(d, dk) {
   if (!rest) {
     const mob = r['Mobility done'] === 'Yes' || !!(s && s.mob);
     P.push({ id: 'mob', ic: '🧘', n: 'Mobility', v: mob ? 'Done' : '5–8 min', f: mob ? 1 : 0, due: 21, go: 'train' });
+    const strd = r['Stretch done'] === 'Yes' || !!(s && s.stretch), strn = s && s.stretchOk ? s.stretchOk.length : 0;
+    P.push({ id: 'stretch', ic: '🤸', n: 'Cool-down stretch', v: strd ? 'Done' : strn ? `${strn}/6 done` : 'Before cardio', f: strd ? 1 : strn / 6, due: 21, go: 'train' });
     let tot = 0, ok = 0;
     if (s && s.log) Object.values(s.log).forEach(a => (a || []).forEach(x => { tot++; if (x.ok) ok++; }));
     const done = r.Attended === 'Yes';
@@ -1901,7 +1908,7 @@ function dayDash(d, dk) {
 /* ---------- BOTH MEMBERS: live day progress side by side ---------- */
 function memberParts(t, p) {
   const dk = BY_WEEKDAY[pd(t).getDay()];
-  const res = p ? withUser(p, () => dayParts(t, dk)) : dayParts(t, dk);
+  let res; DP_NOSESS = !!p; try { res = p ? withUser(p, () => dayParts(t, dk)) : dayParts(t, dk); } finally { DP_NOSESS = false; }
   if (p && !p.shareWeight) { // weight is private: leave it out instead of showing "not logged"
     res.P = res.P.filter(x => x.id !== 'weigh');
     res.pct = Math.round(res.P.reduce((a, x) => a + x.f, 0) / res.P.length * 100);
@@ -1945,6 +1952,81 @@ async function refreshPartners(force) {
 }
 setInterval(() => { if (view === 'today' && document.visibilityState === 'visible') refreshPartners(true); }, 120000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && view === 'today') refreshPartners(); });
+
+/* ---------- COOL-DOWN STRETCH (after exercises, before cardio) ---------- */
+// Each video checked on YouTube (title + plays inside other apps) on Dec 21, 2026.
+const STRETCH = {
+  chest:    { n: 'Doorway chest stretch', v: 'B9uY01NoqBg', s: 30, t: 'Forearms on the door frame at shoulder height. Step through gently until you feel the chest open.' },
+  xshoulder:{ n: 'Cross-body shoulder stretch', v: 'aIq0fLi8iak', s: 30, two: 1, t: 'Bring one arm across the chest and hold it above the elbow with the other hand. Shoulders down.' },
+  triceps:  { n: 'Overhead triceps stretch', v: 'MWzR-WE_nhU', s: 30, two: 1, t: 'Hand behind your head, other hand presses the elbow gently. Stand tall, no arching.' },
+  neck:     { n: 'Neck side stretch', v: '-r0eoFS7_5Q', s: 30, two: 1, t: 'Ear towards the shoulder, keep the other shoulder down. Never pull hard.' },
+  child:    { n: "Child's pose", v: '_ZX_zTOBgp8', s: 45, t: 'Knees wide, sit back on your heels, arms long in front. Breathe into your back.' },
+  lat:      { n: 'Lat stretch', v: 'XRID_8_F5Fw', s: 30, two: 1, t: 'Hold a pole or the rack, sit your hips back and away until the side of your back stretches.' },
+  biceps:   { n: 'Biceps wall stretch', v: 'BzPzDuIn1PA', s: 30, two: 1, t: 'Palm flat on the wall behind you at shoulder height, slowly turn your body away.' },
+  catcow:   { n: 'Cat–cow', v: '1Y0YjXS9sKI', s: 40, t: 'On hands and knees: round the back up, then let the belly drop. 8 slow rounds with your breath.' },
+  thread:   { n: 'Thread the needle', v: 'SkQhKf74nZk', s: 30, two: 1, t: 'On all fours, slide one arm under the other and rest the shoulder down. Twist from the upper back.' },
+  twist:    { n: 'Knee-to-chest & lying twist', v: 'mNdJti7ZwKI', s: 30, two: 1, t: 'On your back, hug the knees, then let them fall to one side with arms out wide.' },
+  quad:     { n: 'Standing quad stretch', v: 'j-KreYRNOCc', s: 30, two: 1, t: 'Hold the wall, pull your heel to your bottom, knees together, hips forward.' },
+  ham:      { n: 'Hamstring stretch', v: '5f5aHVj-f9Q', s: 30, two: 1, t: 'Heel forward, toes up, hinge at the hips with a flat back until the back of the thigh stretches.' },
+  fig4:     { n: 'Figure-4 glute stretch', v: 'Xb5gHdYtHnk', s: 30, two: 1, t: 'Lying down, ankle over the other knee, pull that thigh towards you.' },
+  hip:      { n: 'Kneeling hip-flexor stretch', v: '34SlL-PPCWQ', s: 30, two: 1, t: 'Half-kneel, squeeze the back glute and shift forward slightly. Keep your chest tall.' },
+  calfw:    { n: 'Calf stretch on the wall', v: 'trC42QD0wQI', s: 30, two: 1, t: 'Hands on the wall, back leg straight, heel down, lean in.' },
+  legsup:   { n: 'Legs up the wall', v: 'do_1LisFah0', s: 60, t: 'Lie down with legs resting up the wall. Slow breathing and let everything relax.' },
+  breathe:  { n: 'Deep breathing on your back', v: '', s: 60, t: 'Lie on your back, breathe in for 4, out for 6. Let your heart rate come down.' }
+};
+const STRETCH_SEQ = {
+  push: ['chest', 'xshoulder', 'triceps', 'neck', 'child', 'breathe'],
+  pull: ['lat', 'biceps', 'catcow', 'thread', 'child', 'twist'],
+  legs: ['quad', 'ham', 'fig4', 'hip', 'calfw', 'legsup']
+};
+const STRETCH_NAME = { push: 'Chest, shoulders & triceps', pull: 'Back & biceps', legs: 'Legs & hips' };
+function stretchType(D) {
+  const t = String(D && (D.t + ' ' + (D.m || '')) || '');
+  if (/leg|lower|squat/i.test(t)) return 'legs';
+  if (/pull|back/i.test(t)) return 'pull';
+  if (/push|chest|upper/i.test(t)) return 'push';
+  const c = { Chest: 0, Back: 0, Shoulders: 0, Arms: 0, Legs: 0, Core: 0 };
+  (D && D.ex || []).forEach(k => exGroups(k).forEach(g => { c[g] = (c[g] || 0) + 1; }));
+  if (c.Legs >= Math.max(c.Chest, c.Back)) return c.Legs ? 'legs' : 'push';
+  return c.Back > c.Chest ? 'pull' : 'push';
+}
+const stretchSecs = k => STRETCH[k].s * (STRETCH[k].two ? 2 : 1);
+function stretchBody(s, D) {
+  const type = stretchType(D), seq = STRETCH_SEQ[type];
+  const ok = (s.stretchOk || []), total = seq.reduce((a, k) => a + stretchSecs(k), 0);
+  const run = SG && SG.date === s.date ? SG : null;
+  return `<p class="mute small" style="margin:0 0 10px">${STRETCH_NAME[type]} · about ${Math.round(total / 60)} min. Hold gently – a stretch, never pain.</p>
+    ${run ? `<div class="sgrun"><div class="mute small">Now · ${run.i + 1} of ${seq.length}${STRETCH[seq[run.i]].two ? ` · ${run.side === 0 ? 'right side' : 'left side'}` : ''}</div><b>${esc(STRETCH[seq[run.i]].n)}</b><div class="clock" id="sgclock">${run.left}s</div><div class="row"><button class="btn grow" data-act="sgPause">${run.paused ? 'Resume' : 'Pause'}</button><button class="btn grow" data-act="sgNext">Next ›</button><button class="btn grow" data-act="sgStop">Stop</button></div></div>`
+      : `<button class="btn pri block" data-act="sgStart" style="margin-bottom:10px">▶ Start guided stretch (${seq.length} stretches)</button>`}
+    <div class="stl">${seq.map((k, i) => { const x = STRETCH[k], d = ok.includes(k), now = run && run.i === i; return `<div class="st ${d ? 'done' : ''} ${now ? 'now' : ''}">
+      <div class="row" style="gap:10px"><button class="tick" data-stok="${k}" aria-label="${esc(x.n)} done">${d ? '✓' : ''}</button><div class="grow"><b>${i + 1}. ${esc(x.n)}</b><div class="mute small">${x.s}s${x.two ? ' each side' : ''}</div></div></div>
+      <div class="small" style="margin:6px 0 0 46px">${esc(x.t)}</div>
+      ${x.v ? `<details class="stv" style="margin:8px 0 0 46px"><summary>Watch how (video)</summary><div class="vid"><iframe data-src="https://www.youtube-nocookie.com/embed/${x.v}?playsinline=1&rel=0&modestbranding=1" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="${esc(x.n)} video"></iframe></div><a class="small" href="https://www.youtube.com/watch?v=${x.v}" target="_blank" rel="noopener">Open in YouTube</a></details>` : ''}
+    </div>`; }).join('')}</div>
+    <button class="btn block" style="margin-top:10px" data-act="stretchDone">${s.stretch ? 'Done ✓' : 'Mark all done'}</button>`;
+}
+// Load a video only when its "Watch how" is opened, so the page stays fast
+document.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('stv') && d.open) { const f = d.querySelector('iframe[data-src]'); if (f && !f.src) f.src = f.dataset.src; } }, true);
+// Guided timer: holds each stretch (both sides), beeps and moves on by itself
+let SG = null, sgTick = null;
+function sgBeep(hi) { try { const A = sgBeep.ctx || (sgBeep.ctx = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = hi ? 880 : 620; g.gain.setValueAtTime(.18, A.currentTime); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + .25); o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime + .26); } catch (e) {} }
+function sgSeq() { const s = sess(); return STRETCH_SEQ[stretchType(DAYS[s.dk])]; }
+function sgStart() { const s = sess(), seq = sgSeq(); let i = seq.findIndex(k => !(s.stretchOk || []).includes(k)); if (i < 0) i = 0; SG = { date: s.date, i, side: 0, left: STRETCH[seq[i]].s, paused: false }; sgBeep(1); clearInterval(sgTick); sgTick = setInterval(sgStep, 1000); rTrain(); }
+function sgMark(k) { const s = sess(); s.stretchOk = s.stretchOk || []; if (!s.stretchOk.includes(k)) s.stretchOk.push(k); const seq = sgSeq(); if (seq.every(x => s.stretchOk.includes(x))) { s.stretch = true; openStage = 4; } saveSess(); }
+function sgAdvance() {
+  const seq = sgSeq(), k = seq[SG.i];
+  if (STRETCH[k].two && SG.side === 0) { SG.side = 1; SG.left = STRETCH[k].s; sgBeep(); haptic(40); return; }
+  sgMark(k);
+  if (SG.i + 1 >= seq.length) { sgStop(); toast('🧘 Stretch done – on to cardio'); haptic([60, 40, 60]); sgBeep(1); return; }
+  SG.i++; SG.side = 0; SG.left = STRETCH[seq[SG.i]].s; sgBeep(1); haptic(40);
+}
+function sgStep() {
+  if (!SG || SG.paused) return;
+  SG.left--;
+  if (SG.left <= 0) { sgAdvance(); if (view === 'train') rTrain(); return; }
+  const c = document.getElementById('sgclock'); if (c) c.textContent = SG.left + 's'; else if (view === 'train') rTrain();
+}
+function sgStop() { clearInterval(sgTick); sgTick = null; SG = null; }
 
 /* ---------- PROGRESS ---------- */
 let pEx = LS.get('pEx', 'bench'), pWeek = null;
@@ -2129,6 +2211,7 @@ document.addEventListener('click', async e => {
   if (d.water) { const t = today(); const v = Math.max(0, Math.round(((num(day(t)['Water (L)']) || 0) + Number(d.water)) * 100) / 100); patchDay(t, { 'Water (L)': v }); haptic(10); return rToday(); }
   if (d.day) { const s = sess(); if (sessTouched(s) && !s.saved && s.dk !== d.day && !b.dataset.sure) { b.dataset.sure = 1; return toast('Sets logged – tap again to switch day'); } SESS = newSess(d.day); SESS.start = s.start; saveSess(); return rTrain(); }
   if (d.rest) { restDefault = Number(d.rest); LS.set('rest', restDefault); return rTrain(); }
+  if (d.stok) { const s = sess(), k = d.stok; s.stretchOk = s.stretchOk || []; if (s.stretchOk.includes(k)) { s.stretchOk = s.stretchOk.filter(x => x !== k); s.stretch = false; saveSess(); } else sgMark(k); return rTrain(); }
   if (d.stage) { const i = Number(d.stage); openStage = openStage === i ? -1 : i; LS.set('openStage', openStage); rTrain(); window.SaiAnim && SaiAnim.mount(); return; }
   if (d.timerbtn) { const t = T[d.timerbtn]; if (t && t.run) tPause(d.timerbtn); else tStart(d.timerbtn, Number(d.sec)); return tick(); }
   if (d.machine) { sess().machine = d.machine; saveSess(); return rTrain(); }
@@ -2167,6 +2250,11 @@ document.addEventListener('click', async e => {
   if (a === 'start') { sess().start = hm(); saveSess(); patchDay(today(), { 'Gym in': sess().start }); toast('Session started'); return rTrain(); }
   if (a === 'warmDone') { const s = sess(); s.warm = !s.warm; delete T.warm; saveSess(); if (s.warm) openStage = 1; return rTrain(); }
   if (a === 'mobDone') { const s = sess(); s.mob = !s.mob; saveSess(); if (s.mob) openStage = 2; return rTrain(); }
+  if (a === 'sgStart') return sgStart();
+  if (a === 'sgPause') { if (SG) SG.paused = !SG.paused; return rTrain(); }
+  if (a === 'sgNext') { if (SG) { SG.side = 1; sgAdvance(); } return rTrain(); }
+  if (a === 'sgStop') { sgStop(); return rTrain(); }
+  if (a === 'stretchDone') { const s = sess(); s.stretch = !s.stretch; if (s.stretch) { s.stretchOk = STRETCH_SEQ[stretchType(DAYS[s.dk])].slice(); sgStop(); openStage = 4; } saveSess(); return rTrain(); }
   if (a === 'cardioDone') { const s = sess(); s.cardioDone = !s.cardioDone; if (s.cardioDone && !s.cardioMin) s.cardioMin = 30; saveSess(); return rTrain(); }
   if (a === 'play') { $('#vid').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(VIDEO)}?start=${Number(VIDEO_START) || 0}&autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Mobility drills"></iframe>`; return; }
   if (a === 'finish') { finishWorkout(sess()); return rTrain(); }
